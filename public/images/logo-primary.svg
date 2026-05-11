@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" role="img" aria-label="Epping at the Movies">
+  <defs>
+    <pattern id="bulbs" x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r="2" fill="#f4b852"></circle>
+    </pattern>
+  </defs>
+  
+  <rect x="8" y="10" width="404" height="140" rx="10" fill="#6b2450"></rect>
+  <rect x="14" y="16" width="392" height="128" rx="6" fill="none" stroke="#f4b852" stroke-width="1.5" opacity="0.55"></rect>
+  
+  <rect x="18" y="20" width="384" height="12" fill="url(#bulbs)"></rect>
+  <rect x="18" y="128" width="384" height="12" fill="url(#bulbs)"></rect>
+  
+  <g font-family="Fraunces, Georgia, serif" text-anchor="middle" fill="#fbf6ec">
+    <text x="210" y="66" font-size="24" font-weight="700" letter-spacing="0.14em">EPPING</text>
+    <text x="210" y="92" font-size="13" font-style="italic" letter-spacing="0.18em" fill="#f4b852">— AT THE —</text>
+    <text x="210" y="120" font-size="30" font-weight="900" letter-spacing="0.08em">MOVIES</text>
+  </g>
+</svg>

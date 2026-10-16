@@ -422,7 +422,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                     href="#top"
                     style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}
                 >
-                    <img src="/images/tree-plum.png" alt="" style={{ height: 48, display: 'block' }} />
+                    <img src="/images/tree-plum.svg" alt="" style={{ height: 48, display: 'block' }} />
                     <span
                         style={{
                             fontFamily: 'var(--font-display)',
@@ -1386,7 +1386,7 @@ function AboutSection() {
                 className="eatm-container"
                 style={{ padding: 'clamp(56px, 8vw, 96px) var(--gutter)', textAlign: 'center', maxWidth: 820 }}
             >
-                <img src="/images/tree-plum.png" alt="" style={{ height: 64, opacity: 0.9, marginBottom: 16 }} />
+                <img src="/images/tree-plum.svg" alt="" style={{ height: 64, opacity: 0.9, marginBottom: 16 }} />
                 <div className="eatm-eyebrow" style={{ color: 'var(--plum-600)' }}>
                     Community cinema · since 2017
                 </div>
@@ -1655,7 +1655,7 @@ function SiteFooter() {
             >
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <img src="/images/tree-cream.png" alt="" style={{ height: 60, opacity: 0.95 }} />
+                        <img src="/images/tree-cream.svg" alt="" style={{ height: 60, opacity: 0.95 }} />
                         <div>
                             <div
                                 style={{

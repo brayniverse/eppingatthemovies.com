@@ -59,6 +59,17 @@ test('users can not authenticate with invalid password', function () {
     $this->assertGuest();
 });
 
+test('users without a password can not authenticate', function () {
+    $user = User::factory()->withoutPassword()->create();
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+});
+
 test('users can logout', function () {
     $user = User::factory()->create();
 

@@ -25,7 +25,8 @@ import {
     Wine,
     X,
 } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import type { FormEvent} from 'react';
+import { useState } from 'react';
 
 // ---------- Types ----------
 
@@ -46,8 +47,10 @@ interface ScreeningData {
     doorsTime: string;
     adultPrice: string;
     childPrice: string;
-    location: string;
+    location: string | null;
+    address: string | null;
     eventbriteUrl: string | null;
+    cancelled: boolean;
 }
 
 interface VolunteerRole {
@@ -169,6 +172,7 @@ function BulbRow({ count = 11 }: { count?: number }) {
 
 function RoleIcon({ name }: { name: string }) {
     const props = { size: 22, color: 'var(--marquee-500)' };
+
     switch (name) {
         case 'projector':
             return <Projector {...props} />;
@@ -554,9 +558,10 @@ function KeyFacts({ inverse, film }: { inverse: boolean; film: ScreeningData }) 
     const head = inverse ? 'var(--marquee-500)' : 'var(--plum-600)';
     const items = [
         { icon: <Calendar size={18} color={head} />, head: film.date, sub: `Doors ${film.doorsTime} · Film ${film.time}` },
-        { icon: <MapPin size={18} color={head} />, head: film.location, sub: "St John's Road, CM16 5DN" },
+        { icon: <MapPin size={18} color={head} />, head: film.location, sub: film.address?.split('\n').join(', ') },
         { icon: <Banknote size={18} color={head} />, head: `${film.adultPrice} adults`, sub: 'Card on the door' },
     ];
+
     return (
         <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 14 }}>
             {items.map((item, i) => (
@@ -656,7 +661,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
             >
                 <div>
                     <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)', fontSize: 13 }}>
-                        Next screening · {film.date} · {film.time}
+                        {film.cancelled ? 'Cancelled' : 'Next screening'} · {film.date} · {film.time}
                     </div>
                     <h1
                         id="hero-title"
@@ -703,7 +708,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     )}
                     <KeyFacts inverse={true} film={film} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 'var(--s-6)' }}>
-                        {film.eventbriteUrl ? (
+                        {film.eventbriteUrl && !film.cancelled ? (
                             <a
                                 href={film.eventbriteUrl}
                                 target="_blank"
@@ -724,7 +729,11 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                         )}
                     </div>
                     <p style={{ fontSize: 14, color: 'rgba(245,236,217,.65)', marginTop: 14, marginBottom: 0 }}>
-                        {film.eventbriteUrl ? 'Book online or pay on the door — card only please.' : 'Pay on the door — card only please.'}
+                        {film.cancelled
+                            ? 'This screening has been cancelled.'
+                            : film.eventbriteUrl
+                              ? 'Book online or pay on the door — card only please.'
+                              : 'Pay on the door — card only please.'}
                     </p>
                 </div>
 
@@ -788,6 +797,7 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                         }}
                     >
                         {film.dateShort.day} · {film.dateShort.mon} · {film.time}
+                        {film.cancelled && ' · Cancelled'}
                     </span>
                 </div>
                 <div
@@ -1419,6 +1429,7 @@ function SocialTile({ post }: { post: SocialPost }) {
               ? 'linear-gradient(155deg, var(--plum-600), var(--plum-800))'
               : 'linear-gradient(155deg, #c3ad7b 0%, #6b2450 100%)';
     const ink = post.tone === 'yellow' ? 'var(--plum-900)' : 'var(--cream-50)';
+
     return (
         <div
             style={{
@@ -1513,6 +1524,7 @@ function NewsletterBand() {
 
     function handleSubmit(e: FormEvent) {
         e.preventDefault();
+
         if (email.includes('@')) {
             setSubmitted(true);
         }

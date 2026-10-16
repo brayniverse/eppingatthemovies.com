@@ -1,3 +1,4 @@
+import type { AdminSection } from '@/types/admin';
 import type { Auth } from '@/types/auth';
 
 declare module '@inertiajs/core' {
@@ -5,6 +6,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            adminSections: AdminSection[];
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

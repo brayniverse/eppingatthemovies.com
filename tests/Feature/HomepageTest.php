@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\ScreeningStatus;
 use App\Models\Screening;
+use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -113,7 +115,11 @@ test('homepage screening data includes required fields', function () {
     Screening::factory()->create([
         'title' => 'Test Film',
         'starts_at' => now()->addDays(7)->setTime(19, 30, 0),
-        'location' => 'Epping Community Centre',
+        'venue_id' => Venue::factory()->create([
+            'name' => 'Epping Community Centre',
+            'address' => "St John's Road\nCM16 5DN",
+            'notes' => 'Key is under the mat',
+        ]),
         'adult_price' => 700,
         'child_price' => 500,
         'visible_after' => null,
@@ -124,9 +130,38 @@ test('homepage screening data includes required fields', function () {
             ->component('welcome')
             ->where('nextFilm.title', 'Test Film')
             ->where('nextFilm.location', 'Epping Community Centre')
+            ->where('nextFilm.address', "St John's Road\nCM16 5DN")
+            ->missing('nextFilm.notes')
             ->where('nextFilm.adultPrice', '£7')
             ->where('nextFilm.childPrice', '£5')
             ->has('nextFilm.dateShort')
             ->has('nextFilm.time')
         );
+});
+
+test('homepage does not include screenings that are not approved', function (ScreeningStatus $status) {
+    Screening::factory()->create(['status' => $status, 'starts_at' => now()->addDays(7)]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page->where('nextFilm', null));
+})->with([
+    'draft' => ScreeningStatus::Draft,
+    'in review' => ScreeningStatus::InReview,
+]);
+
+test('homepage marks cancelled screenings', function () {
+    Screening::factory()->cancelled()->create(['starts_at' => now()->addDays(7)]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page->where('nextFilm.cancelled', true));
+});
+
+test('homepage shows screening times in UK time', function () {
+    $this->travelTo('2027-06-01 12:00:00');
+    Screening::factory()->create(['starts_at' => '2027-07-02 18:30:00']);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page
+            ->where('nextFilm.time', '19:30')
+            ->where('nextFilm.doorsTime', '19:00'));
 });

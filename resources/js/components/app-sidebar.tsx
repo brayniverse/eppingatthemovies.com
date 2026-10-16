@@ -1,5 +1,14 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BookOpen,
+    Clapperboard,
+    FolderGit2,
+    LayoutGrid,
+    MapPin,
+    ShieldCheck,
+    Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -24,6 +33,13 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const adminSectionIcons: Record<string, LucideIcon> = {
+    programme: Clapperboard,
+    users: Users,
+    roles: ShieldCheck,
+    venues: MapPin,
+};
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -38,6 +54,14 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { adminSections } = usePage().props;
+
+    const adminNavItems: NavItem[] = adminSections.map((section) => ({
+        title: section.title,
+        href: section.href,
+        icon: adminSectionIcons[section.key],
+    }));
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -54,6 +78,9 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {adminNavItems.length > 0 && (
+                    <NavMain items={adminNavItems} label="Admin" />
+                )}
             </SidebarContent>
 
             <SidebarFooter>

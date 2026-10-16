@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -22,4 +23,20 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('registering with an existing email directs the user to reset their password', function () {
+    $user = User::factory()->withoutPassword()->create();
+
+    $response = $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'email' => $user->email,
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors([
+        'email' => 'An account with this email already exists. Reset your password to sign in.',
+    ]);
 });

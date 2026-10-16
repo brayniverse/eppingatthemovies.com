@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Permission;
 use App\Models\User;
 
 test('profile page is displayed', function () {
@@ -82,4 +83,15 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+test('the last role manager cannot delete their account', function () {
+    $user = userWithPermissions(Permission::RolesManage);
+
+    $this->actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors(['password' => 'This change would leave nobody able to manage roles.']);
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertModelExists($user);
 });

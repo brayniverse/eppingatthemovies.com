@@ -22,6 +22,8 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+        ], [
+            'email.unique' => 'An account with this email already exists. Reset your password to sign in.',
         ])->validate();
 
         return User::create([

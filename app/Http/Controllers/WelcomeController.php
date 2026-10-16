@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ScreeningStatus;
 use App\Models\Screening;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -10,7 +11,7 @@ class WelcomeController extends Controller
 {
     public function __invoke(): Response
     {
-        $screenings = Screening::visible()->upcoming()->get();
+        $screenings = Screening::with('venue')->visible()->upcoming()->get();
 
         $nextFilm = $screenings->first();
         $upcomingFilms = $screenings->skip(1)->take(5)->values();
@@ -23,29 +24,33 @@ class WelcomeController extends Controller
 
     private function formatScreening(Screening $screening): array
     {
+        $startsAt = $screening->starts_at->setTimezone(config('app.display_timezone'));
+
         return [
             'id' => $screening->id,
-            'title' => $screening->effective_title,
-            'director' => $screening->effective_director,
-            'year' => $screening->effective_year,
-            'runtime' => $screening->effective_runtime,
-            'certificate' => $screening->effective_certificate,
-            'synopsis' => $screening->effective_synopsis,
-            'cast' => $screening->effective_cast,
-            'posterUrl' => $screening->effective_poster_url,
-            'backdropUrl' => $screening->effective_backdrop_url,
-            'date' => $screening->starts_at->format('l j F'),
+            'title' => $screening->title,
+            'director' => $screening->director,
+            'year' => $screening->year,
+            'runtime' => $screening->runtime,
+            'certificate' => $screening->certificate,
+            'synopsis' => $screening->synopsis,
+            'cast' => $screening->cast ?? [],
+            'posterUrl' => $screening->poster_url,
+            'backdropUrl' => $screening->backdrop_url,
+            'date' => $startsAt->format('l j F'),
             'dateShort' => [
-                'day' => $screening->starts_at->format('D'),
-                'num' => $screening->starts_at->format('j'),
-                'mon' => $screening->starts_at->format('M'),
+                'day' => $startsAt->format('D'),
+                'num' => $startsAt->format('j'),
+                'mon' => $startsAt->format('M'),
             ],
-            'time' => $screening->starts_at->format('H:i'),
-            'doorsTime' => $screening->starts_at->subMinutes(30)->format('H:i'),
-            'adultPrice' => '£' . number_format($screening->adult_price / 100, 0),
-            'childPrice' => '£' . number_format($screening->child_price / 100, 0),
-            'location' => $screening->location,
+            'time' => $startsAt->format('H:i'),
+            'doorsTime' => $startsAt->subMinutes(30)->format('H:i'),
+            'adultPrice' => '£'.number_format($screening->adult_price / 100, 0),
+            'childPrice' => '£'.number_format($screening->child_price / 100, 0),
+            'location' => $screening->venue?->name,
+            'address' => $screening->venue?->address,
             'eventbriteUrl' => $screening->eventbrite_url,
+            'cancelled' => $screening->status === ScreeningStatus::Cancelled,
         ];
     }
 }

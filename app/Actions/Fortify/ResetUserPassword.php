@@ -14,6 +14,9 @@ class ResetUserPassword implements ResetsUserPasswords
     /**
      * Validate and reset the user's forgotten password.
      *
+     * Resetting proves ownership of the email address, so it also verifies
+     * accounts that were created by an admin and are being claimed.
+     *
      * @param  array<string, string>  $input
      */
     public function reset(User $user, array $input): void
@@ -24,6 +27,7 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => $input['password'],
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();
     }
 }

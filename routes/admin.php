@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\FilmLookupController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\ScreeningController;
+use App\Http\Controllers\Admin\ScreeningTransitionController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\VenueController;
+use App\Models\Screening;
+use App\Models\User;
+use App\Models\Venue;
+use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Models\Role;
+
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', AdminController::class)->name('index');
+
+    Route::get('programme', [ScreeningController::class, 'index'])->name('programme.index')->can('viewAny', Screening::class);
+    Route::get('programme/create', [ScreeningController::class, 'create'])->name('programme.create')->can('create', Screening::class);
+    Route::post('programme', [ScreeningController::class, 'store'])->name('programme.store')->can('create', Screening::class);
+    Route::get('programme/films', [FilmLookupController::class, 'index'])->name('programme.films.index')->can('lookUpFilms', Screening::class);
+    Route::get('programme/films/{tmdbId}', [FilmLookupController::class, 'show'])->name('programme.films.show')->whereNumber('tmdbId')->can('lookUpFilms', Screening::class);
+    Route::get('programme/{screening}', [ScreeningController::class, 'show'])->name('programme.show')->can('view', 'screening');
+    Route::get('programme/{screening}/edit', [ScreeningController::class, 'edit'])->name('programme.edit')->can('update', 'screening');
+    Route::put('programme/{screening}', [ScreeningController::class, 'update'])->name('programme.update')->can('update', 'screening');
+    Route::delete('programme/{screening}', [ScreeningController::class, 'destroy'])->name('programme.destroy')->can('delete', 'screening');
+    Route::post('programme/{screening}/transitions/{transition}', [ScreeningTransitionController::class, 'store'])->name('programme.transitions.store')->can('transition', ['screening', 'transition']);
+
+    Route::get('users', [UserController::class, 'index'])->name('users.index')->can('viewAny', User::class);
+    Route::get('users/create', [UserController::class, 'create'])->name('users.create')->can('create', User::class);
+    Route::post('users', [UserController::class, 'store'])->name('users.store')->can('create', User::class);
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit')->can('update', 'user');
+    Route::put('users/{user}', [UserController::class, 'update'])->name('users.update')->can('update', 'user');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->can('delete', 'user');
+
+    Route::get('roles', [RoleController::class, 'index'])->name('roles.index')->can('viewAny', Role::class);
+    Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create')->can('create', Role::class);
+    Route::post('roles', [RoleController::class, 'store'])->name('roles.store')->can('create', Role::class);
+    Route::get('roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit')->can('update', 'role');
+    Route::put('roles/{role}', [RoleController::class, 'update'])->name('roles.update')->can('update', 'role');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy')->can('delete', 'role');
+
+    Route::get('venues', [VenueController::class, 'index'])->name('venues.index')->can('viewAny', Venue::class);
+    Route::get('venues/create', [VenueController::class, 'create'])->name('venues.create')->can('create', Venue::class);
+    Route::post('venues', [VenueController::class, 'store'])->name('venues.store')->can('create', Venue::class);
+    Route::get('venues/{venue}/edit', [VenueController::class, 'edit'])->name('venues.edit')->can('update', 'venue')->withTrashed();
+    Route::put('venues/{venue}', [VenueController::class, 'update'])->name('venues.update')->can('update', 'venue')->withTrashed();
+    Route::delete('venues/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy')->can('delete', 'venue');
+    Route::post('venues/{venue}/restore', [VenueController::class, 'restore'])->name('venues.restore')->can('restore', 'venue')->withTrashed();
+    Route::delete('venues/{venue}/force', [VenueController::class, 'forceDestroy'])->name('venues.force-destroy')->can('forceDelete', 'venue')->withTrashed();
+});

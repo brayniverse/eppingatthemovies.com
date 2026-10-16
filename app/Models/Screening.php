@@ -2,23 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Enums\ScreeningStatus;
+use App\Enums\ScreeningTransition;
+use Database\Factories\ScreeningFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Cache;
 
 class Screening extends Model
 {
-    /** @use HasFactory<\Database\Factories\ScreeningFactory> */
+    /** @use HasFactory<ScreeningFactory> */
     use HasFactory;
+
     use SoftDeletes;
 
     protected $fillable = [
         'imdb_id',
         'tmdb_id',
         'starts_at',
-        'location',
+        'venue_id',
         'adult_price',
         'child_price',
         'visible_after',
@@ -34,9 +39,22 @@ class Screening extends Model
         'eventbrite_url',
     ];
 
+    /**
+     * The details a screening must have before it can be submitted, approved or reinstated.
+     *
+     * @var array<string, string>
+     */
+    public const array REQUIRED_FOR_PUBLISHING = [
+        'title' => 'a title',
+        'starts_at' => 'a date and time',
+        'venue_id' => 'a venue',
+        'adult_price' => 'an adult price',
+    ];
+
     protected function casts(): array
     {
         return [
+            'status' => ScreeningStatus::class,
             'starts_at' => 'datetime',
             'visible_after' => 'datetime',
             'adult_price' => 'integer',
@@ -47,68 +65,60 @@ class Screening extends Model
         ];
     }
 
-    public function tmdbData(): ?array
+    /**
+     * Get the venue, including archived venues so past screenings keep their link.
+     *
+     * @return BelongsTo<Venue, $this>
+     */
+    public function venue(): BelongsTo
     {
-        if (! $this->tmdb_id) {
-            return null;
-        }
-
-        return Cache::get("tmdb.{$this->tmdb_id}");
+        return $this->belongsTo(Venue::class)->withTrashed();
     }
 
-    protected function effectiveTitle(): Attribute
+    /**
+     * Get the history of status changes, newest first.
+     *
+     * @return HasMany<ScreeningReview, $this>
+     */
+    public function reviews(): HasMany
     {
-        return Attribute::get(fn () => $this->title ?? $this->tmdbData()['title'] ?? null);
+        return $this->hasMany(ScreeningReview::class)->latest()->latest('id');
     }
 
-    protected function effectiveDirector(): Attribute
+    /**
+     * Get the user who most recently submitted the screening for review.
+     */
+    public function submitter(): ?User
     {
-        return Attribute::get(fn () => $this->director ?? $this->tmdbData()['director'] ?? null);
+        return $this->reviews()->where('transition', ScreeningTransition::Submit)->first()?->user;
     }
 
-    protected function effectiveYear(): Attribute
+    /**
+     * Get the human-readable names of required details the screening is missing.
+     *
+     * @return list<string>
+     */
+    public function missingPublishingDetails(): array
     {
-        return Attribute::get(fn () => $this->year ?? $this->tmdbData()['year'] ?? null);
+        return collect(self::REQUIRED_FOR_PUBLISHING)
+            ->filter(fn (string $description, string $attribute) => blank($this->{$attribute}))
+            ->values()
+            ->all();
     }
 
-    protected function effectiveRuntime(): Attribute
+    /**
+     * Limit to screenings shown on the public website: approved or cancelled, and past their announce date.
+     */
+    public function scopeVisible(Builder $query): void
     {
-        return Attribute::get(fn () => $this->runtime ?? $this->tmdbData()['runtime'] ?? null);
+        $query
+            ->whereIn('status', [ScreeningStatus::Approved, ScreeningStatus::Cancelled])
+            ->where(function (Builder $query) {
+                $query->whereNull('visible_after')->orWhere('visible_after', '<=', now());
+            });
     }
 
-    protected function effectiveCertificate(): Attribute
-    {
-        return Attribute::get(fn () => $this->certificate ?? $this->tmdbData()['certificate'] ?? null);
-    }
-
-    protected function effectiveSynopsis(): Attribute
-    {
-        return Attribute::get(fn () => $this->synopsis ?? $this->tmdbData()['synopsis'] ?? null);
-    }
-
-    protected function effectiveCast(): Attribute
-    {
-        return Attribute::get(fn () => $this->cast ?? $this->tmdbData()['cast'] ?? []);
-    }
-
-    protected function effectivePosterUrl(): Attribute
-    {
-        return Attribute::get(fn () => $this->poster_url ?? $this->tmdbData()['poster_url'] ?? null);
-    }
-
-    protected function effectiveBackdropUrl(): Attribute
-    {
-        return Attribute::get(fn () => $this->backdrop_url ?? $this->tmdbData()['backdrop_url'] ?? null);
-    }
-
-    public function scopeVisible($query): void
-    {
-        $query->where(function ($q) {
-            $q->whereNull('visible_after')->orWhere('visible_after', '<=', now());
-        });
-    }
-
-    public function scopeUpcoming($query): void
+    public function scopeUpcoming(Builder $query): void
     {
         $query->where('starts_at', '>=', now())->orderBy('starts_at');
     }

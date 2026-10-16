@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Actions;
+
+use App\Models\Screening;
+use App\Models\User;
+use App\Models\Venue;
+use Spatie\Permission\Models\Role;
+
+class ResolveAdminSections
+{
+    /**
+     * Get the admin sections the user is allowed to see.
+     *
+     * @return list<array{key: string, title: string, href: string}>
+     */
+    public function __invoke(User $user): array
+    {
+        $sections = [
+            ['key' => 'programme', 'title' => 'Programme', 'href' => route('admin.programme.index', absolute: false), 'visible' => $user->can('viewAny', Screening::class)],
+            ['key' => 'users', 'title' => 'Users', 'href' => route('admin.users.index', absolute: false), 'visible' => $user->can('viewAny', User::class)],
+            ['key' => 'venues', 'title' => 'Venues', 'href' => route('admin.venues.index', absolute: false), 'visible' => $user->can('viewAny', Venue::class)],
+            ['key' => 'roles', 'title' => 'Roles', 'href' => route('admin.roles.index', absolute: false), 'visible' => $user->can('viewAny', Role::class)],
+        ];
+
+        return collect($sections)
+            ->filter(fn (array $section) => $section['visible'])
+            ->map(fn (array $section) => collect($section)->except('visible')->all())
+            ->values()
+            ->all();
+    }
+}

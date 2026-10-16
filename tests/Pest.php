@@ -1,6 +1,10 @@
 <?php
 
+use App\Enums\Permission;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Permission as PermissionModel;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -15,7 +19,7 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -44,7 +48,24 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Create a user holding the given permissions through a dedicated role.
+ */
+function userWithPermissions(Permission ...$permissions): User
 {
-    // ..
+    return User::factory()->create()->assignRole(roleWithPermissions(...$permissions));
+}
+
+/**
+ * Create a role granting the given permissions.
+ */
+function roleWithPermissions(Permission ...$permissions): Role
+{
+    $role = Role::create(['name' => fake()->unique()->jobTitle()]);
+
+    foreach ($permissions as $permission) {
+        $role->givePermissionTo(PermissionModel::findOrCreate($permission->value));
+    }
+
+    return $role;
 }

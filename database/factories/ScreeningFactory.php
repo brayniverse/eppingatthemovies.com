@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\ScreeningStatus;
 use App\Models\Screening;
+use App\Models\Venue;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,14 +15,15 @@ class ScreeningFactory extends Factory
     public function definition(): array
     {
         return [
+            'status' => ScreeningStatus::Approved,
             'imdb_id' => null,
             'tmdb_id' => null,
-            'starts_at' => fake()->dateTimeBetween('now', '+6 months')->format('Y-m-d') . ' 19:30:00',
-            'location' => 'Epping Community Centre',
+            'starts_at' => fake()->dateTimeBetween('now', '+6 months')->format('Y-m-d').' 19:30:00',
+            'venue_id' => Venue::factory(),
             'adult_price' => 700,
             'child_price' => 250,
             'visible_after' => null,
-            'title' => null,
+            'title' => fake()->catchPhrase(),
             'director' => null,
             'year' => null,
             'runtime' => null,
@@ -31,6 +34,33 @@ class ScreeningFactory extends Factory
             'backdrop_url' => null,
             'eventbrite_url' => null,
         ];
+    }
+
+    public function draft(): static
+    {
+        return $this->state(fn () => ['status' => ScreeningStatus::Draft]);
+    }
+
+    public function inReview(): static
+    {
+        return $this->state(fn () => ['status' => ScreeningStatus::InReview]);
+    }
+
+    public function cancelled(): static
+    {
+        return $this->state(fn () => ['status' => ScreeningStatus::Cancelled]);
+    }
+
+    /**
+     * A draft with only a title, missing everything else needed to publish it.
+     */
+    public function bareDraft(): static
+    {
+        return $this->draft()->state(fn () => [
+            'starts_at' => null,
+            'venue_id' => null,
+            'adult_price' => null,
+        ]);
     }
 
     public function visible(): static
@@ -45,7 +75,7 @@ class ScreeningFactory extends Factory
 
     public function past(): static
     {
-        return $this->state(fn () => ['starts_at' => fake()->dateTimeBetween('-6 months', '-1 day')->format('Y-m-d') . ' 19:30:00']);
+        return $this->state(fn () => ['starts_at' => fake()->dateTimeBetween('-6 months', '-1 day')->format('Y-m-d').' 19:30:00']);
     }
 
     public function withoutChildPrice(): static

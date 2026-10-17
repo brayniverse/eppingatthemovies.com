@@ -12,9 +12,11 @@ import { index } from '@/routes/admin/volunteer-roles';
 
 export default function EditVolunteerRole({
     volunteerRole,
+    canDelete,
     ...options
 }: VolunteerRoleFormOptions & {
     volunteerRole: VolunteerRoleFormValues & { id: number };
+    canDelete: boolean;
 }) {
     return (
         <>
@@ -41,21 +43,28 @@ export default function EditVolunteerRole({
                         )}
                     </Form>
                 </div>
-                <div className="space-y-4">
-                    <Heading
-                        variant="small"
-                        title="Delete volunteer role"
-                        description="To take it off the website temporarily, untick “Show on the website” instead."
-                    />
-                    <ConfirmDelete
-                        form={VolunteerRoleController.destroy.form(
-                            volunteerRole.id,
-                        )}
-                        label="Delete volunteer role"
-                        title={`Delete ${volunteerRole.title}?`}
-                        description="It will be removed from the website."
-                    />
-                </div>
+                {canDelete ? (
+                    <div className="space-y-4">
+                        <Heading
+                            variant="small"
+                            title="Delete volunteer role"
+                            description="To take it off the website temporarily, untick “Show on the website” instead."
+                        />
+                        <ConfirmDelete
+                            form={VolunteerRoleController.destroy.form(
+                                volunteerRole.id,
+                            )}
+                            label="Delete volunteer role"
+                            title={`Delete ${volunteerRole.title}?`}
+                            description="It will be removed from the website."
+                        />
+                    </div>
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        This role has volunteers or applications, so it can’t be
+                        deleted. Untick “Show on the website” to hide it.
+                    </p>
+                )}
             </div>
         </>
     );

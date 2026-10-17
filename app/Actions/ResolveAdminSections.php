@@ -7,6 +7,7 @@ use App\Models\Screening;
 use App\Models\Sponsor;
 use App\Models\User;
 use App\Models\Venue;
+use App\Models\VolunteerApplication;
 use App\Models\VolunteerRole;
 use Spatie\Permission\Models\Role;
 
@@ -22,6 +23,8 @@ class ResolveAdminSections
         $sections = [
             ['key' => 'programme', 'title' => 'Programme', 'href' => route('admin.programme.index', absolute: false), 'visible' => $user->can('viewAny', Screening::class)],
             ['key' => 'news', 'title' => 'News', 'href' => route('admin.news.index', absolute: false), 'visible' => $user->can('viewAny', Post::class)],
+            ['key' => 'applications', 'title' => 'Applications', 'href' => route('admin.applications.index', absolute: false), 'visible' => $user->can('viewAny', VolunteerApplication::class)],
+            ['key' => 'volunteers', 'title' => 'Volunteers', 'href' => route('admin.volunteers.index', absolute: false), 'visible' => $user->can('manageMembers', VolunteerRole::class)],
             ['key' => 'volunteer-roles', 'title' => 'Volunteer roles', 'href' => route('admin.volunteer-roles.index', absolute: false), 'visible' => $user->can('viewAny', VolunteerRole::class)],
             ['key' => 'sponsors', 'title' => 'Sponsors', 'href' => route('admin.sponsors.index', absolute: false), 'visible' => $user->can('viewAny', Sponsor::class)],
             ['key' => 'users', 'title' => 'Users', 'href' => route('admin.users.index', absolute: false), 'visible' => $user->can('viewAny', User::class)],

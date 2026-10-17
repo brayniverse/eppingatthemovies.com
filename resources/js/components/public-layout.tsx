@@ -1,12 +1,20 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { home } from '@/routes';
-import { index } from '@/routes/news';
+import { index as newsIndex } from '@/routes/news';
+import { create as volunteerCreate } from '@/routes/volunteer';
+
+const navLinkStyle = {
+    fontFamily: 'var(--font-ui)',
+    fontWeight: 600,
+    color: 'var(--plum-600)',
+    textDecoration: 'none',
+};
 
 /**
- * Public page chrome for news, using the homepage's design tokens.
+ * Chrome for public pages other than the homepage, using the homepage's design tokens.
  */
-export default function NewsLayout({ children }: { children: ReactNode }) {
+export default function PublicLayout({ children }: { children: ReactNode }) {
     return (
         <div
             className="eatm-page"
@@ -52,17 +60,14 @@ export default function NewsLayout({ children }: { children: ReactNode }) {
                             Epping at the Movies
                         </span>
                     </Link>
-                    <Link
-                        href={index()}
-                        style={{
-                            fontFamily: 'var(--font-ui)',
-                            fontWeight: 600,
-                            color: 'var(--plum-600)',
-                            textDecoration: 'none',
-                        }}
-                    >
-                        News
-                    </Link>
+                    <nav style={{ display: 'flex', gap: 20 }}>
+                        <Link href={newsIndex()} style={navLinkStyle}>
+                            News
+                        </Link>
+                        <Link href={volunteerCreate()} style={navLinkStyle}>
+                            Volunteer
+                        </Link>
+                    </nav>
                 </div>
             </header>
             <main

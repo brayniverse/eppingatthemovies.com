@@ -57,87 +57,26 @@ interface ScreeningData {
 }
 
 interface VolunteerRole {
-    id: string;
+    id: number;
     title: string;
     icon: string;
-    need: string;
-    urgent?: boolean;
+    urgent: boolean;
     skills: string[];
-    commit: string;
-    blurb: string;
+    commit: string | null;
+    blurb: string | null;
+    need: string | null;
+    acceptingApplications: boolean;
 }
 
 interface Sponsor {
     name: string;
-    role: string;
+    role: string | null;
+    logoUrl: string | null;
+    websiteUrl: string | null;
 }
 
 
-const VOLUNTEER_ROLES: VolunteerRole[] = [
-    {
-        id: 'projection',
-        title: 'Projection & sound',
-        icon: 'projector',
-        need: '1 needed',
-        urgent: true,
-        skills: ['Comfortable with AV kit', 'Or willing to be trained'],
-        commit: 'On the night, ~5 hrs',
-        blurb: "Set up and run the projector and sound. We'll show you the ropes alongside an experienced volunteer.",
-    },
-    {
-        id: 'bar',
-        title: 'Bar volunteer',
-        icon: 'wine',
-        need: 'Always welcome',
-        skills: ['Personal Licence a plus, not required', 'Cash & card handling'],
-        commit: '6:30–10:30pm on a screening day',
-        blurb: 'Pour wine and beer, restock during the film, count up after. Training given.',
-    },
-    {
-        id: 'marketing',
-        title: 'Social & marketing',
-        icon: 'megaphone',
-        need: '1–2 needed',
-        urgent: true,
-        skills: ['Instagram / Facebook posting', 'Canva or similar a plus'],
-        commit: '1–2 hrs a month from home',
-        blurb: 'Help us reach more of Epping. Schedule the monthly post run, design the odd flyer.',
-    },
-    {
-        id: 'front',
-        title: 'Front of house',
-        icon: 'door-open',
-        need: 'Always welcome',
-        skills: ['A friendly face', 'Happy to chat with strangers'],
-        commit: '6:45–8pm on a screening day',
-        blurb: 'Welcome people in, scan tickets, hand out programmes. Easiest way to start.',
-    },
-    {
-        id: 'programme',
-        title: 'Programming committee',
-        icon: 'film',
-        need: 'Open to enthusiasts',
-        skills: ['You watch a lot of films', 'Will champion a title'],
-        commit: 'One evening every two months',
-        blurb: 'Help pick what we screen next year. Bring titles, watch shortlists, vote.',
-    },
-    {
-        id: 'trustee',
-        title: 'Trustee · treasurer',
-        icon: 'landmark',
-        need: '1 needed',
-        urgent: true,
-        skills: ['Bookkeeping or finance background', 'Charity governance experience welcome'],
-        commit: '~2 hrs a month + quarterly meeting',
-        blurb: 'Keep the books, file with the Charity Commission, sense-check our spend.',
-    },
-];
 
-const SPONSORS: Sponsor[] = [
-    { name: 'Hammond and Smith', role: 'Estate Agents' },
-    { name: 'Home Instead', role: 'Home Care' },
-    { name: 'Epping Town Council', role: '' },
-];
 
 
 // ---------- Shared components ----------
@@ -1111,7 +1050,7 @@ function RoleCard({ role }: { role: VolunteerRole }) {
     );
 }
 
-function VolunteerSection() {
+function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
     return (
         <section
             id="volunteer"
@@ -1179,7 +1118,7 @@ function VolunteerSection() {
                     className="eatm-stack-mobile"
                     style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 18 }}
                 >
-                    {VOLUNTEER_ROLES.map((r) => (
+                    {roles.map((r) => (
                         <RoleCard key={r.id} role={r} />
                     ))}
                 </div>
@@ -1268,7 +1207,7 @@ function VolunteerSection() {
 // ---------- Sponsors ----------
 
 function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
-    return (
+    const card = (
         <div
             style={{
                 padding: '28px 24px',
@@ -1282,17 +1221,21 @@ function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
                 textAlign: 'center',
             }}
         >
-            <div
-                style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 700,
-                    fontSize: 22,
-                    color: 'var(--plum-700)',
-                    lineHeight: 1.15,
-                }}
-            >
-                {sponsor.name}
-            </div>
+            {sponsor.logoUrl ? (
+                <img src={sponsor.logoUrl} alt={sponsor.name} style={{ maxHeight: 64, maxWidth: '100%', objectFit: 'contain' }} />
+            ) : (
+                <div
+                    style={{
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 700,
+                        fontSize: 22,
+                        color: 'var(--plum-700)',
+                        lineHeight: 1.15,
+                    }}
+                >
+                    {sponsor.name}
+                </div>
+            )}
             {sponsor.role && (
                 <div
                     style={{
@@ -1310,9 +1253,17 @@ function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
             )}
         </div>
     );
+
+    return sponsor.websiteUrl ? (
+        <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+            {card}
+        </a>
+    ) : (
+        card
+    );
 }
 
-function SponsorsSection() {
+function SponsorsSection({ sponsors }: { sponsors: Sponsor[] }) {
     return (
         <section id="sponsors" aria-labelledby="sponsors-heading" style={{ background: 'var(--cream-50)' }}>
             <div
@@ -1347,7 +1298,7 @@ function SponsorsSection() {
                         margin: '0 auto',
                     }}
                 >
-                    {SPONSORS.map((s) => (
+                    {sponsors.map((s) => (
                         <SponsorCard key={s.name} sponsor={s} />
                     ))}
                 </div>
@@ -1745,10 +1696,14 @@ export default function Welcome({
     nextFilm,
     upcomingFilms,
     latestPosts,
+    volunteerRoles,
+    sponsors,
 }: {
     nextFilm: ScreeningData | null;
     upcomingFilms: ScreeningData[];
     latestPosts: PostSummary[];
+    volunteerRoles: VolunteerRole[];
+    sponsors: Sponsor[];
 }) {
     return (
         <>
@@ -1809,8 +1764,8 @@ export default function Welcome({
                         <HeroPoster film={nextFilm} />
                         <ComingUpSection upcomingFilms={upcomingFilms} />
                         <FindUsSection />
-                        <VolunteerSection />
-                        <SponsorsSection />
+                        <VolunteerSection roles={volunteerRoles} />
+                        <SponsorsSection sponsors={sponsors} />
                         <AboutSection />
                         <NewsSection posts={latestPosts} />
                         <NewsletterBand />

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Enums\PublishingStatus;
 use App\Models\Post;
 use App\Models\Screening;
+use App\Models\Sponsor;
+use App\Models\VolunteerRole;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,6 +22,23 @@ class WelcomeController extends Controller
         return Inertia::render('welcome', [
             'nextFilm' => $nextFilm ? $this->formatScreening($nextFilm) : null,
             'upcomingFilms' => $upcomingFilms->map(fn ($screening) => $this->formatScreening($screening))->values(),
+            'volunteerRoles' => VolunteerRole::where('is_visible', true)->ordered()->get()->map(fn (VolunteerRole $role) => [
+                'id' => $role->id,
+                'title' => $role->title,
+                'icon' => $role->icon->value,
+                'need' => $role->need,
+                'urgent' => $role->is_urgent,
+                'skills' => $role->skills ?? [],
+                'commit' => $role->commitment,
+                'blurb' => $role->blurb,
+                'acceptingApplications' => $role->is_accepting_applications,
+            ]),
+            'sponsors' => Sponsor::where('is_visible', true)->ordered()->get()->map(fn (Sponsor $sponsor) => [
+                'name' => $sponsor->name,
+                'role' => $sponsor->category,
+                'logoUrl' => $sponsor->logoUrl(),
+                'websiteUrl' => $sponsor->website_url,
+            ]),
             'latestPosts' => Post::visible()->orderByDesc('visible_after')->latest()->take(3)->get()->map(fn (Post $post) => NewsController::summary($post)),
         ]);
     }

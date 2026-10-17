@@ -14,6 +14,7 @@ enum Permission: string
     case PostsView = 'posts.view';
     case PostsEdit = 'posts.edit';
     case PostsPublish = 'posts.publish';
+    case ContentManage = 'content.manage';
 
     /**
      * Get the human-readable description of the permission.
@@ -31,6 +32,7 @@ enum Permission: string
             self::PostsView => 'View news posts, including drafts',
             self::PostsEdit => 'Create, edit and submit draft news posts',
             self::PostsPublish => 'Approve, reject and unpublish news posts',
+            self::ContentManage => 'Edit the volunteer roles and sponsors shown on the website',
         };
     }
 }

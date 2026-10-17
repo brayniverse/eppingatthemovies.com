@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Models\Post;
 use App\Models\Screening;
+use App\Models\Sponsor;
+use App\Models\VolunteerRole;
+use App\Policies\ContentPolicy;
 use App\Policies\RolePolicy;
 use App\Services\TmdbService;
 use Carbon\CarbonImmutable;
@@ -34,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(Sponsor::class, ContentPolicy::class);
+        Gate::policy(VolunteerRole::class, ContentPolicy::class);
 
         Relation::morphMap([
             'screening' => Screening::class,

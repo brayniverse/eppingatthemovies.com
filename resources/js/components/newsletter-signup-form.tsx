@@ -37,7 +37,7 @@ export default function NewsletterSignupForm({
                             color: isDark
                                 ? 'var(--cream-50)'
                                 : 'var(--ink-900)',
-                            fontSize: 17,
+                            fontSize: '1.125rem',
                             display: 'flex',
                             alignItems: 'center',
                             gap: 10,
@@ -89,8 +89,7 @@ export default function NewsletterSignupForm({
                                         ? 'var(--cream-50)'
                                         : 'var(--ink-900)',
                                     fontFamily: 'var(--font-body)',
-                                    fontSize: 17,
-                                    outline: 'none',
+                                    fontSize: '1.125rem',
                                 }}
                             />
                             {/* Hidden from people; bots that fill it in are ignored. */}

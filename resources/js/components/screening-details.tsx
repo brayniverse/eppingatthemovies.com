@@ -81,9 +81,7 @@ export function FilmPoster({
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     fontFamily: 'var(--font-ui)',
-                    fontSize: 11,
-                    letterSpacing: '0.22em',
-                    textTransform: 'uppercase',
+                    fontSize: '1rem',
                     color: 'rgba(255,236,200,.85)',
                     fontWeight: 600,
                 }}
@@ -216,7 +214,7 @@ export function KeyFacts({
                             style={{
                                 fontFamily: 'var(--font-ui)',
                                 fontWeight: 700,
-                                fontSize: 17,
+                                fontSize: '1.125rem',
                                 color: inverse
                                     ? 'var(--cream-50)'
                                     : 'var(--ink-900)',
@@ -227,7 +225,7 @@ export function KeyFacts({
                         <div
                             style={{
                                 fontFamily: 'var(--font-body)',
-                                fontSize: 15,
+                                fontSize: '1rem',
                                 color: inverse
                                     ? 'rgba(245,236,217,.85)'
                                     : 'var(--ink-700)',
@@ -261,10 +259,8 @@ export function FilmCard({
             <div
                 style={{
                     fontFamily: 'var(--font-ui)',
-                    fontSize: 13,
+                    fontSize: '1rem',
                     fontWeight: 700,
-                    letterSpacing: '0.16em',
-                    textTransform: 'uppercase',
                     color: 'var(--plum-600)',
                     marginTop: 12,
                 }}
@@ -275,7 +271,7 @@ export function FilmCard({
                 style={{
                     fontFamily: 'var(--font-display)',
                     fontWeight: 700,
-                    fontSize: 20,
+                    fontSize: '1.25rem',
                     marginTop: 4,
                 }}
             >

@@ -7,7 +7,7 @@ import { create as sponsorCreate } from '@/routes/sponsor';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
 const paragraphStyle = {
-    fontSize: 19,
+    fontSize: '1.1875rem',
     lineHeight: 1.6,
     color: 'var(--ink-700)',
     maxWidth: '62ch',

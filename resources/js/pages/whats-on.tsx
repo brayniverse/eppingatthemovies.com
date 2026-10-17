@@ -50,7 +50,7 @@ export default function WhatsOn({ films }: { films: ScreeningData[] }) {
             </h1>
             <p
                 style={{
-                    fontSize: 18,
+                    fontSize: '1.125rem',
                     color: 'var(--ink-700)',
                     margin: '0 0 40px',
                     maxWidth: '60ch',
@@ -61,7 +61,7 @@ export default function WhatsOn({ films }: { films: ScreeningData[] }) {
             </p>
 
             {films.length === 0 ? (
-                <p style={{ fontSize: 17, color: 'var(--ink-700)' }}>
+                <p style={{ fontSize: '1.125rem', color: 'var(--ink-700)' }}>
                     Our next programme is being finalised. Check back soon for
                     announcements.
                 </p>

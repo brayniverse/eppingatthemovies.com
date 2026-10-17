@@ -71,19 +71,19 @@ export default function Apply({
 
                 {submitted ? (
                     <div role="status">
-                        <p style={{ fontSize: 18 }}>
+                        <p style={{ fontSize: '1.125rem' }}>
                             Thank you! We've emailed you to confirm, and one of
                             our volunteer coordinators will be in touch soon.
                         </p>
                     </div>
                 ) : roles.length === 0 ? (
-                    <p style={{ fontSize: 18 }}>
+                    <p style={{ fontSize: '1.125rem' }}>
                         We're not looking for new volunteers right now. Please
                         check back soon.
                     </p>
                 ) : (
                     <>
-                        <p style={{ fontSize: 18, marginBottom: 32 }}>
+                        <p style={{ fontSize: '1.125rem', marginBottom: 32 }}>
                             Every screening is put on by volunteers. Choose the
                             roles you'd like to help with and tell us a little
                             about yourself.
@@ -107,7 +107,7 @@ export default function Apply({
                                         <legend
                                             style={{
                                                 fontWeight: 700,
-                                                fontSize: 20,
+                                                fontSize: '1.25rem',
                                                 marginBottom: 12,
                                             }}
                                         >

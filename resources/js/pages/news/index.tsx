@@ -51,7 +51,7 @@ export default function NewsIndex({
                             )}
                             <div
                                 style={{
-                                    fontSize: 14,
+                                    fontSize: '1rem',
                                     color: 'var(--plum-600)',
                                     fontWeight: 600,
                                 }}
@@ -62,7 +62,7 @@ export default function NewsIndex({
                                 style={{
                                     fontFamily: 'var(--font-display)',
                                     fontWeight: 700,
-                                    fontSize: 26,
+                                    fontSize: '1.625rem',
                                     margin: 0,
                                 }}
                             >

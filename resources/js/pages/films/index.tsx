@@ -32,7 +32,7 @@ export default function FilmsIndex({
             </h1>
             <p
                 style={{
-                    fontSize: 18,
+                    fontSize: '1.125rem',
                     color: 'var(--ink-700)',
                     margin: '0 0 40px',
                     maxWidth: '60ch',
@@ -46,7 +46,7 @@ export default function FilmsIndex({
             </p>
 
             {films.data.length === 0 ? (
-                <p style={{ fontSize: 17, color: 'var(--ink-700)' }}>
+                <p style={{ fontSize: '1.125rem', color: 'var(--ink-700)' }}>
                     Our first screening is coming soon.
                 </p>
             ) : (

@@ -147,7 +147,7 @@ function SectionHeader({
                 {sub && (
                     <p
                         style={{
-                            fontSize: 17,
+                            fontSize: '1.125rem',
                             color: inverse ? 'rgba(245,236,217,.78)' : 'var(--ink-700)',
                             lineHeight: 1.5,
                             margin: 0,
@@ -202,7 +202,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                         style={{
                             fontFamily: 'var(--font-display)',
                             fontWeight: 700,
-                            fontSize: 22,
+                            fontSize: '1.375rem',
                             color: 'var(--plum-700)',
                             letterSpacing: '0.005em',
                             whiteSpace: 'nowrap',
@@ -249,16 +249,16 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                         <EventbriteCheckoutLink
                             eventId={nextFilm.eventbriteEventId}
                             url={nextFilm.eventbriteUrl}
-                            className="eatm-btn eatm-btn-marquee"
-                            style={{ padding: '10px 16px', fontSize: 14, minHeight: 44 }}
+                            className="eatm-btn eatm-btn-marquee eatm-hide-narrow"
+                            style={{ padding: '10px 16px', fontSize: '1rem', minHeight: 44 }}
                         >
                             Book tickets
                         </EventbriteCheckoutLink>
                     ) : (
                         <a
                             href="#whatson"
-                            className="eatm-btn eatm-btn-marquee"
-                            style={{ padding: '10px 16px', fontSize: 14, minHeight: 44 }}
+                            className="eatm-btn eatm-btn-marquee eatm-hide-narrow"
+                            style={{ padding: '10px 16px', fontSize: '1rem', minHeight: 44 }}
                         >
                             What's on
                         </a>
@@ -304,7 +304,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                                         padding: '16px 4px',
                                         fontFamily: 'var(--font-ui)',
                                         fontWeight: 500,
-                                        fontSize: 18,
+                                        fontSize: '1.125rem',
                                         color: 'var(--ink-900)',
                                         textDecoration: 'none',
                                         borderBottom: '1px solid var(--eatm-border)',
@@ -327,6 +327,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
     if (!film) {
         return (
             <section
+                className="eatm-on-dark"
                 aria-labelledby="hero-title"
                 style={{ background: 'var(--plum-800)', color: 'var(--cream-50)', position: 'relative', overflow: 'hidden' }}
             >
@@ -334,7 +335,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     className="eatm-container"
                     style={{ padding: 'clamp(56px, 8vw, 96px) var(--gutter)', textAlign: 'center' }}
                 >
-                    <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)', fontSize: 13 }}>
+                    <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)', fontSize: '1rem' }}>
                         Coming soon
                     </div>
                     <h1
@@ -350,7 +351,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     >
                         Screenings coming soon
                     </h1>
-                    <p style={{ fontSize: 18, color: 'rgba(245,236,217,.78)', maxWidth: '50ch', margin: '0 auto' }}>
+                    <p style={{ fontSize: '1.125rem', color: 'var(--cream-100)', maxWidth: '50ch', margin: '0 auto' }}>
                         Our next programme is being finalised. Check back soon or follow us on social media for
                         announcements.
                     </p>
@@ -363,6 +364,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
 
     return (
         <section
+            className="eatm-on-dark"
             aria-labelledby="hero-title"
             style={{ background: 'var(--plum-800)', color: 'var(--cream-50)', position: 'relative', overflow: 'hidden' }}
         >
@@ -377,7 +379,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                 }}
             >
                 <div>
-                    <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)', fontSize: 13 }}>
+                    <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)', fontSize: '1rem' }}>
                         {film.cancelled ? 'Cancelled' : 'Next screening'} · {film.date} · {film.time}
                     </div>
                     <h1
@@ -403,7 +405,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                                     fontStyle: 'italic',
                                     fontWeight: 400,
                                     fontSize: '0.42em',
-                                    color: 'rgba(245,236,217,.7)',
+                                    color: 'var(--cream-100)',
                                     letterSpacing: 0,
                                     marginTop: 12,
                                 }}
@@ -415,9 +417,9 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     {film.synopsis && (
                         <p
                             style={{
-                                fontSize: 19,
+                                fontSize: '1.1875rem',
                                 lineHeight: 1.55,
-                                color: 'rgba(245,236,217,.88)',
+                                color: 'var(--cream-100)',
                                 maxWidth: '52ch',
                                 marginBottom: 'var(--s-6)',
                             }}
@@ -463,16 +465,14 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                                     borderRadius: 999,
                                     fontFamily: 'var(--font-ui)',
                                     fontWeight: 700,
-                                    fontSize: 13,
-                                    letterSpacing: '0.08em',
-                                    textTransform: 'uppercase',
+                                    fontSize: '1rem',
                                 }}
                             >
                                 {availabilityLabels.few_left}
                             </span>
                         )}
                     </div>
-                    <p style={{ fontSize: 14, color: 'rgba(245,236,217,.65)', marginTop: 14, marginBottom: 0 }}>
+                    <p style={{ fontSize: '1rem', color: 'var(--cream-100)', marginTop: 14, marginBottom: 0 }}>
                         {film.cancelled
                             ? 'This screening has been cancelled.'
                             : film.availability === 'sold_out'
@@ -498,9 +498,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                             borderRadius: 999,
                             fontFamily: 'var(--font-ui)',
                             fontWeight: 700,
-                            fontSize: 13,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
+                            fontSize: '1rem',
                             boxShadow: 'var(--shadow-md)',
                             transform: 'rotate(6deg)',
                         }}
@@ -529,7 +527,7 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                         style={{
                             fontFamily: 'var(--font-display)',
                             fontWeight: 800,
-                            fontSize: 28,
+                            fontSize: '1.75rem',
                             color: 'var(--plum-700)',
                             lineHeight: 1,
                         }}
@@ -539,10 +537,8 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                     <span
                         style={{
                             fontFamily: 'var(--font-ui)',
-                            fontSize: 13,
+                            fontSize: '1rem',
                             fontWeight: 700,
-                            letterSpacing: '0.16em',
-                            textTransform: 'uppercase',
                             color: 'var(--plum-600)',
                         }}
                     >
@@ -556,7 +552,7 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                     style={{
                         fontFamily: 'var(--font-display)',
                         fontWeight: 700,
-                        fontSize: 22,
+                        fontSize: '1.375rem',
                         lineHeight: 1.15,
                         color: 'var(--ink-900)',
                     }}
@@ -570,7 +566,7 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                         style={{
                             fontFamily: 'var(--font-display)',
                             fontStyle: 'italic',
-                            fontSize: 15,
+                            fontSize: '1rem',
                             color: 'var(--ink-500)',
                             marginTop: 4,
                         }}
@@ -579,7 +575,7 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                     </div>
                 )}
                 {film.synopsis && (
-                    <p style={{ fontSize: 15, lineHeight: 1.5, color: 'var(--ink-700)', margin: '12px 0 0' }}>
+                    <p style={{ fontSize: '1rem', lineHeight: 1.5, color: 'var(--ink-700)', margin: '12px 0 0' }}>
                         {film.synopsis}
                     </p>
                 )}
@@ -607,7 +603,7 @@ function ComingUpSection({ upcomingFilms }: { upcomingFilms: ScreeningData[] }) 
                         ))}
                     </div>
                 ) : (
-                    <p style={{ fontSize: 17, color: 'var(--ink-500)', marginTop: 0 }}>
+                    <p style={{ fontSize: '1.125rem', color: 'var(--ink-500)', marginTop: 0 }}>
                         More screenings coming soon — follow us on social media for announcements.
                     </p>
                 )}
@@ -646,7 +642,7 @@ function FindUsSection() {
             >
                 <div>
                     <SectionHeader eyebrow="How to find us" title="In the heart of Epping." />
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 18, fontSize: 17 }}>
+                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 18, fontSize: '1.125rem' }}>
                         {[
                             {
                                 icon: <MapPin size={22} color="var(--plum-600)" />,
@@ -711,7 +707,7 @@ function FindUsSection() {
                             y="165"
                             textAnchor="middle"
                             fontFamily="Source Sans 3"
-                            fontSize="11"
+                            fontSize="14"
                             fill="#5e6f4d"
                             fontStyle="italic"
                         >
@@ -730,10 +726,10 @@ function FindUsSection() {
                         </g>
                         <text
                             x="180"
-                            y="190"
+                            y="246"
                             textAnchor="middle"
                             fontFamily="Libre Baskerville"
-                            fontSize="13"
+                            fontSize="16"
                             fill="var(--plum-800)"
                             fontWeight="700"
                         >
@@ -741,10 +737,10 @@ function FindUsSection() {
                         </text>
                         <text
                             x="180"
-                            y="208"
+                            y="266"
                             textAnchor="middle"
                             fontFamily="Source Sans 3"
-                            fontSize="10"
+                            fontSize="14"
                             fill="var(--ink-700)"
                             fontStyle="italic"
                         >
@@ -784,10 +780,8 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                         padding: '4px 12px',
                         borderRadius: 999,
                         fontFamily: 'var(--font-ui)',
-                        fontSize: 11,
+                        fontSize: '1rem',
                         fontWeight: 700,
-                        letterSpacing: '0.14em',
-                        textTransform: 'uppercase',
                     }}
                 >
                     {role.need}
@@ -812,7 +806,7 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                         style={{
                             fontFamily: 'var(--font-display)',
                             fontWeight: 700,
-                            fontSize: 20,
+                            fontSize: '1.25rem',
                             color: 'var(--cream-50)',
                             margin: 0,
                             lineHeight: 1.15,
@@ -824,10 +818,8 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                         <div
                             style={{
                                 fontFamily: 'var(--font-ui)',
-                                fontSize: 12,
+                                fontSize: '1rem',
                                 fontWeight: 600,
-                                letterSpacing: '0.12em',
-                                textTransform: 'uppercase',
                                 color: 'rgba(244,184,82,.85)',
                                 marginTop: 2,
                             }}
@@ -837,18 +829,18 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                     )}
                 </div>
             </div>
-            <p style={{ fontSize: 15, lineHeight: 1.45, color: 'rgba(245,236,217,.82)', margin: 0 }}>{role.blurb}</p>
+            <p style={{ fontSize: '1rem', lineHeight: 1.45, color: 'var(--cream-100)', margin: 0 }}>{role.blurb}</p>
             <div
                 style={{ borderTop: '1px dashed rgba(245,236,217,.2)', paddingTop: 12, marginTop: 4, display: 'grid', gap: 8 }}
             >
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, color: 'rgba(245,236,217,.85)' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '1rem', color: 'var(--cream-100)' }}>
                     <Clock size={15} color="rgba(244,184,82,.85)" style={{ marginTop: 2, flexShrink: 0 }} />
                     <span>
                         <strong style={{ color: 'var(--cream-50)', fontWeight: 600 }}>Commitment:</strong>{' '}
                         {role.commit}
                     </span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13.5, color: 'rgba(245,236,217,.85)' }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: '1rem', color: 'var(--cream-100)' }}>
                     <Sparkles size={15} color="rgba(244,184,82,.85)" style={{ marginTop: 2, flexShrink: 0 }} />
                     <div>
                         <strong style={{ color: 'var(--cream-50)', fontWeight: 600 }}>Skills:</strong>
@@ -870,7 +862,7 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                         marginTop: 4,
                         fontFamily: 'var(--font-ui)',
                         fontWeight: 600,
-                        fontSize: 14,
+                        fontSize: '1rem',
                         color: 'var(--marquee-500)',
                         textDecoration: 'none',
                         display: 'inline-flex',
@@ -882,7 +874,7 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                     I'm interested <ArrowRight size={14} color="var(--marquee-500)" />
                 </Link>
             ) : (
-                <span style={{ marginTop: 4, fontSize: 14, opacity: 0.7 }}>Not recruiting right now</span>
+                <span style={{ marginTop: 4, fontSize: '1rem' }}>Not recruiting right now</span>
             )}
         </article>
     );
@@ -892,6 +884,7 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
     return (
         <section
             id="volunteer"
+            className="eatm-on-dark"
             aria-labelledby="vol-heading"
             style={{ background: 'var(--plum-800)', color: 'var(--cream-50)', position: 'relative', overflow: 'hidden' }}
         >
@@ -927,9 +920,9 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
                         </h2>
                         <p
                             style={{
-                                fontSize: 19,
+                                fontSize: '1.1875rem',
                                 lineHeight: 1.55,
-                                color: 'rgba(245,236,217,.88)',
+                                color: 'var(--cream-100)',
                                 maxWidth: '55ch',
                                 margin: 0,
                             }}
@@ -980,7 +973,7 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
                         style={{
                             fontFamily: 'var(--font-display)',
                             fontStyle: 'italic',
-                            fontSize: 20,
+                            fontSize: '1.25rem',
                             lineHeight: 1.4,
                             color: 'var(--cream-50)',
                             margin: 0,
@@ -995,7 +988,7 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
                                 fontStyle: 'normal',
                                 fontWeight: 600,
                                 color: 'var(--marquee-500)',
-                                fontSize: 14,
+                                fontSize: '1rem',
                                 marginTop: 8,
                             }}
                         >
@@ -1013,7 +1006,7 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
                                     style={{
                                         fontFamily: 'var(--font-display)',
                                         fontWeight: 800,
-                                        fontSize: 26,
+                                        fontSize: '1.625rem',
                                         color: 'var(--marquee-500)',
                                         lineHeight: 1,
                                     }}
@@ -1023,11 +1016,9 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
                                 <div
                                     style={{
                                         fontFamily: 'var(--font-ui)',
-                                        fontSize: 11,
+                                        fontSize: '1rem',
                                         fontWeight: 600,
-                                        letterSpacing: '0.16em',
-                                        textTransform: 'uppercase',
-                                        color: 'rgba(245,236,217,.7)',
+                                        color: 'var(--cream-100)',
                                         marginTop: 6,
                                     }}
                                 >
@@ -1066,7 +1057,7 @@ function SponsorsSection({ sponsors }: { sponsors: Sponsor[] }) {
                 >
                     The friends who keep the projector running.
                 </h2>
-                <p style={{ color: 'var(--ink-700)', maxWidth: 580, margin: '0 auto 36px', fontSize: 17 }}>
+                <p style={{ color: 'var(--ink-700)', maxWidth: 580, margin: '0 auto 36px', fontSize: '1.125rem' }}>
                     Every screening is supported by local businesses and the Town Council. Our thanks to:
                 </p>
                 <div
@@ -1083,7 +1074,7 @@ function SponsorsSection({ sponsors }: { sponsors: Sponsor[] }) {
                         <SponsorCard key={s.name} sponsor={s} />
                     ))}
                 </div>
-                <div style={{ marginTop: 32, fontSize: 15, color: 'var(--ink-500)' }}>
+                <div style={{ marginTop: 32, fontSize: '1rem', color: 'var(--ink-500)' }}>
                     Want to support EATM?{' '}
                     <Link href={sponsorCreate()} style={{ color: 'var(--plum-600)', fontWeight: 600 }}>
                         Become a sponsor →
@@ -1154,7 +1145,7 @@ function NewsSection({ posts }: { posts: PostSummary[] }) {
                             style={{
                                 fontFamily: 'var(--font-ui)',
                                 fontWeight: 600,
-                                fontSize: 16,
+                                fontSize: '1rem',
                                 color: 'var(--plum-600)',
                                 textDecoration: 'none',
                                 display: 'inline-flex',
@@ -1179,8 +1170,8 @@ function NewsSection({ posts }: { posts: PostSummary[] }) {
                                     style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 12 }}
                                 />
                             )}
-                            <div style={{ fontSize: 14, color: 'var(--plum-600)', fontWeight: 600 }}>{post.date}</div>
-                            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, margin: 0 }}>
+                            <div style={{ fontSize: '1rem', color: 'var(--plum-600)', fontWeight: 600 }}>{post.date}</div>
+                            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.375rem', margin: 0 }}>
                                 <Link href={newsShow(post.slug)} style={{ color: 'var(--ink-900)', textDecoration: 'none' }}>
                                     {post.title}
                                 </Link>
@@ -1200,6 +1191,7 @@ function NewsletterBand() {
     return (
         <section
             id="newsletter"
+            className="eatm-on-dark"
             aria-labelledby="news-heading"
             style={{ background: 'var(--plum-900)', color: 'var(--cream-50)', position: 'relative', overflow: 'hidden' }}
         >
@@ -1236,9 +1228,9 @@ function NewsletterBand() {
                 </h2>
                 <p
                     style={{
-                        fontSize: 18,
+                        fontSize: '1.125rem',
                         lineHeight: 1.5,
-                        color: 'rgba(245,236,217,.85)',
+                        color: 'var(--cream-100)',
                         maxWidth: 560,
                         margin: '0 auto 28px',
                     }}
@@ -1249,7 +1241,7 @@ function NewsletterBand() {
 
                 <NewsletterSignupForm tone="dark" />
 
-                <p style={{ margin: '20px 0 0', fontSize: 16 }}>
+                <p style={{ margin: '20px 0 0', fontSize: '1rem' }}>
                     <Link href={newsletterIndex()} style={{ color: 'var(--marquee-500)', fontWeight: 600 }}>
                         Read past editions
                     </Link>
@@ -1266,6 +1258,7 @@ function NewsletterBand() {
 function SiteFooter() {
     return (
         <footer
+            className="eatm-on-dark"
             style={{
                 background: 'var(--plum-900)',
                 color: 'var(--cream-100)',
@@ -1289,7 +1282,7 @@ function SiteFooter() {
                                 style={{
                                     fontFamily: 'var(--font-display)',
                                     fontWeight: 700,
-                                    fontSize: 24,
+                                    fontSize: '1.5rem',
                                     color: 'var(--cream-50)',
                                     lineHeight: 1.05,
                                 }}
@@ -1303,10 +1296,8 @@ function SiteFooter() {
                             <div
                                 style={{
                                     fontFamily: 'var(--font-ui)',
-                                    fontSize: 11,
+                                    fontSize: '1rem',
                                     fontWeight: 600,
-                                    letterSpacing: '0.22em',
-                                    textTransform: 'uppercase',
                                     color: 'var(--marquee-500)',
                                     marginTop: 6,
                                 }}
@@ -1315,7 +1306,7 @@ function SiteFooter() {
                             </div>
                         </div>
                     </div>
-                    <p style={{ marginTop: 22, color: '#d9c7b5', maxWidth: 360, fontSize: 16 }}>
+                    <p style={{ marginTop: 22, color: '#d9c7b5', maxWidth: 360, fontSize: '1rem' }}>
                         A not-for-profit cinema run by volunteers, right in the heart of Epping. Come for the film,
                         stay for the chat.
                     </p>
@@ -1354,7 +1345,7 @@ function SiteFooter() {
                     <div className="eatm-eyebrow" style={{ color: 'var(--marquee-500)' }}>
                         Find us
                     </div>
-                    <p style={{ color: '#d9c7b5', marginTop: 10, fontSize: 16 }}>
+                    <p style={{ color: '#d9c7b5', marginTop: 10, fontSize: '1rem' }}>
                         Epping Community Centre
                         <br />
                         St John's Road
@@ -1373,7 +1364,7 @@ function SiteFooter() {
                         Quick links
                     </div>
                     <ul
-                        style={{ listStyle: 'none', padding: 0, margin: '10px 0 0', display: 'grid', gap: 8, fontSize: 16 }}
+                        style={{ listStyle: 'none', padding: 0, margin: '10px 0 0', display: 'grid', gap: 8, fontSize: '1rem' }}
                     >
                         {[
                             ["What's on", whatsOn().url],
@@ -1399,7 +1390,7 @@ function SiteFooter() {
                     borderTop: '1px solid rgba(245,236,217,.12)',
                     padding: '16px var(--gutter)',
                     textAlign: 'center',
-                    fontSize: 14,
+                    fontSize: '1rem',
                     color: '#9a8777',
                 }}
             >

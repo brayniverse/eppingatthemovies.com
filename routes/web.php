@@ -1,9 +1,15 @@
 <?php
 
+use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
+
+Route::middleware(['guest', 'signed'])->group(function () {
+    Route::get('invitation/{user}', [InvitationController::class, 'show'])->name('invitation.show');
+    Route::post('invitation/{user}', [InvitationController::class, 'store'])->name('invitation.store')->middleware('throttle:6,1');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');

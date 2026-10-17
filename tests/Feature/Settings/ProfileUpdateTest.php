@@ -34,6 +34,21 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
+test('phone number can be updated and cleared', function () {
+    $user = User::factory()->create(['phone' => '07700 900000']);
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'phone' => '07700 900111'])
+        ->assertSessionHasNoErrors();
+
+    expect($user->fresh()->phone)->toBe('07700 900111');
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), ['name' => $user->name, 'email' => $user->email, 'phone' => '']);
+
+    expect($user->fresh()->phone)->toBeNull();
+});
+
 test('email verification status is unchanged when the email address is unchanged', function () {
     $user = User::factory()->create();
 

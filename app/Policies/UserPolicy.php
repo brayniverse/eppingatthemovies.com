@@ -49,6 +49,20 @@ class UserPolicy
     }
 
     /**
+     * Determine whether the user can send an invitation, which only makes sense before a password is set.
+     */
+    public function invite(User $user, User $model): Response
+    {
+        if ($model->password !== null) {
+            return $this->create($user)->allowed()
+                ? Response::deny('This user has already set a password.')
+                : $this->create($user);
+        }
+
+        return $this->create($user);
+    }
+
+    /**
      * Deny with a 404 when the user cannot see the section at all, so its existence is not revealed.
      */
     private function deny(User $user): Response

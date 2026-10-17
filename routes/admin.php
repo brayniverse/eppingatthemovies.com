@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ScreeningController;
 use App\Http\Controllers\Admin\ScreeningTransitionController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\Admin\VenueController;
 use App\Models\Screening;
 use App\Models\User;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('users/{user}/edit', [UserController::class, 'edit'])->name('users.edit')->can('update', 'user');
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update')->can('update', 'user');
     Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->can('delete', 'user');
+    Route::post('users/{user}/invitation', [UserInvitationController::class, 'store'])->name('users.invitation.store')->can('invite', 'user');
 
     Route::get('roles', [RoleController::class, 'index'])->name('roles.index')->can('viewAny', Role::class);
     Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create')->can('create', Role::class);

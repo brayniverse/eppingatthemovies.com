@@ -65,8 +65,7 @@ export default function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
     return sponsor.websiteUrl ? (
         <a
             href={sponsor.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener"
             style={{ textDecoration: 'none' }}
         >
             {card}

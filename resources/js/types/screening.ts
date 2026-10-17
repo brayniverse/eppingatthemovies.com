@@ -23,7 +23,6 @@ export type ScreeningData = {
     location: string | null;
     address: string | null;
     eventbriteUrl: string | null;
-    eventbriteEventId: string | null;
     availability: 'sold_out' | 'few_left' | null;
     cancelled: boolean;
 };

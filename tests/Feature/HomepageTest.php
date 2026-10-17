@@ -113,7 +113,6 @@ test('homepage screening data includes eventbriteUrl when set', function () {
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page
             ->where('nextFilm.eventbriteUrl', 'https://www.eventbrite.co.uk/e/test-event-123')
-            ->where('nextFilm.eventbriteEventId', '123')
         );
 });
 
@@ -182,8 +181,8 @@ test('homepage shows screening times in UK time', function () {
 
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page
-            ->where('nextFilm.time', '19:30')
-            ->where('nextFilm.doorsTime', '19:00'));
+            ->where('nextFilm.time', '7:30pm')
+            ->where('nextFilm.doorsTime', '7:00pm'));
 });
 
 test('homepage shows the three latest published posts', function () {

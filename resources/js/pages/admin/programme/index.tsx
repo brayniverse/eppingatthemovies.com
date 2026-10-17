@@ -1,15 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
-import ScreeningStatusBadge from '@/components/admin/screening-status-badge';
+import PublishingStatusBadge from '@/components/admin/publishing-status-badge';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { create, index, show } from '@/routes/admin/programme';
-import type { Paginated, ScreeningStatus } from '@/types';
+import type { Paginated, PublishingStatus } from '@/types';
 
 type ScreeningRow = {
     id: number;
     title: string | null;
-    status: ScreeningStatus;
+    status: PublishingStatus;
     status_label: string;
     starts_at: string | null;
     visible_after: string | null;
@@ -56,8 +56,8 @@ export default function ProgrammeIndex({
     canCreate,
 }: {
     screenings: Paginated<ScreeningRow>;
-    filters: { status: ScreeningStatus | null; when: When };
-    statuses: { value: ScreeningStatus; label: string }[];
+    filters: { status: PublishingStatus | null; when: When };
+    statuses: { value: PublishingStatus; label: string }[];
     canCreate: boolean;
 }) {
     const url = (query: { status?: string | null; when?: When }) =>
@@ -154,7 +154,7 @@ export default function ProgrammeIndex({
                                         {screening.venue ?? '—'}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <ScreeningStatusBadge
+                                        <PublishingStatusBadge
                                             status={screening.status}
                                             label={screening.status_label}
                                         />

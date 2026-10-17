@@ -1,6 +1,7 @@
 <?php
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
+use App\Models\Post;
 use App\Models\Screening;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -139,14 +140,14 @@ test('homepage screening data includes required fields', function () {
         );
 });
 
-test('homepage does not include screenings that are not approved', function (ScreeningStatus $status) {
+test('homepage does not include screenings that are not approved', function (PublishingStatus $status) {
     Screening::factory()->create(['status' => $status, 'starts_at' => now()->addDays(7)]);
 
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page->where('nextFilm', null));
 })->with([
-    'draft' => ScreeningStatus::Draft,
-    'in review' => ScreeningStatus::InReview,
+    'draft' => PublishingStatus::Draft,
+    'in review' => PublishingStatus::InReview,
 ]);
 
 test('homepage marks cancelled screenings', function () {
@@ -164,4 +165,12 @@ test('homepage shows screening times in UK time', function () {
         ->assertInertia(fn ($page) => $page
             ->where('nextFilm.time', '19:30')
             ->where('nextFilm.doorsTime', '19:00'));
+});
+
+test('homepage shows the three latest published posts', function () {
+    Post::factory()->count(4)->sequence(fn ($sequence) => ['created_at' => now()->subDays($sequence->index)])->create();
+    Post::factory()->draft()->create();
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page->has('latestPosts', 3));
 });

@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     Accessibility,
     ArrowRight,
@@ -10,6 +10,7 @@ import {
     Clock,
     DoorOpen,
     Film,
+    Newspaper,
     Landmark,
     Mail,
     MapPin,
@@ -27,6 +28,8 @@ import {
 } from 'lucide-react';
 import type { FormEvent} from 'react';
 import { useState } from 'react';
+import { index as newsIndex, show as newsShow } from '@/routes/news';
+import type { PostSummary } from '@/types';
 
 // ---------- Types ----------
 
@@ -69,12 +72,6 @@ interface Sponsor {
     role: string;
 }
 
-interface SocialPost {
-    type: 'photo' | 'quote';
-    caption: string;
-    date: string;
-    tone: 'warm' | 'yellow' | 'plum';
-}
 
 const VOLUNTEER_ROLES: VolunteerRole[] = [
     {
@@ -142,17 +139,6 @@ const SPONSORS: Sponsor[] = [
     { name: 'Epping Town Council', role: '' },
 ];
 
-const SOCIAL_POSTS: SocialPost[] = [
-    { type: 'photo', caption: 'Full house for The Holdovers — thank you Epping!', date: '2 months ago', tone: 'warm' },
-    {
-        type: 'quote',
-        caption: "The bar opens at 7. Don't be the one who arrives at 7:29.",
-        date: '1 month ago',
-        tone: 'yellow',
-    },
-    { type: 'photo', caption: 'May posters going up around town this morning', date: '2 weeks ago', tone: 'plum' },
-    { type: 'photo', caption: "Friday's volunteer crew. Heroes, all of them.", date: 'Yesterday', tone: 'warm' },
-];
 
 // ---------- Shared components ----------
 
@@ -1421,73 +1407,21 @@ function AboutSection() {
 
 // ---------- Social ----------
 
-function SocialTile({ post }: { post: SocialPost }) {
-    const bg =
-        post.tone === 'yellow'
-            ? 'linear-gradient(155deg, var(--marquee-400), var(--marquee-600))'
-            : post.tone === 'plum'
-              ? 'linear-gradient(155deg, var(--plum-600), var(--plum-800))'
-              : 'linear-gradient(155deg, #c3ad7b 0%, #6b2450 100%)';
-    const ink = post.tone === 'yellow' ? 'var(--plum-900)' : 'var(--cream-50)';
+
+function NewsSection({ posts }: { posts: PostSummary[] }) {
+    if (posts.length === 0) {
+        return null;
+    }
 
     return (
-        <div
-            style={{
-                aspectRatio: '1 / 1',
-                borderRadius: 'var(--r-md)',
-                background: bg,
-                color: ink,
-                padding: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                boxShadow: 'var(--shadow-sm)',
-                overflow: 'hidden',
-            }}
-        >
-            {post.type === 'quote' ? <Quote size={20} color={ink} /> : <Camera size={20} color={ink} />}
-            <div>
-                <div
-                    style={{
-                        fontFamily: post.type === 'quote' ? 'var(--font-display)' : 'var(--font-body)',
-                        fontStyle: post.type === 'quote' ? 'italic' : 'normal',
-                        fontSize: post.type === 'quote' ? 17 : 14,
-                        lineHeight: 1.35,
-                        fontWeight: post.type === 'quote' ? 400 : 500,
-                    }}
-                >
-                    {post.caption}
-                </div>
-                <div
-                    style={{
-                        fontFamily: 'var(--font-ui)',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
-                        opacity: 0.75,
-                        marginTop: 8,
-                    }}
-                >
-                    {post.date}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function SocialSection() {
-    return (
-        <section aria-labelledby="social-heading" style={{ background: 'var(--cream-50)' }}>
+        <section aria-labelledby="news-heading" style={{ background: 'var(--cream-50)' }}>
             <div className="eatm-container" style={{ padding: 'clamp(48px, 7vw, 80px) var(--gutter)' }}>
                 <SectionHeader
-                    eyebrow="From our Instagram"
-                    title="See you in the foyer."
+                    eyebrow="Latest news"
+                    title="From the projection booth."
                     action={
-                        <a
-                            href="https://instagram.com"
-                            target="_blank"
-                            rel="noopener"
+                        <Link
+                            href={newsIndex()}
                             style={{
                                 fontFamily: 'var(--font-ui)',
                                 fontWeight: 600,
@@ -1499,16 +1433,31 @@ function SocialSection() {
                                 gap: 6,
                             }}
                         >
-                            <Camera size={18} /> @eppingatthemovies
-                        </a>
+                            <Newspaper size={18} /> All news
+                        </Link>
                     }
                 />
                 <div
                     className="eatm-stack-mobile"
-                    style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}
+                    style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}
                 >
-                    {SOCIAL_POSTS.map((p, i) => (
-                        <SocialTile key={i} post={p} />
+                    {posts.map((post) => (
+                        <article key={post.slug} style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
+                            {post.cover_image_url && (
+                                <img
+                                    src={post.cover_image_url}
+                                    alt=""
+                                    style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 12 }}
+                                />
+                            )}
+                            <div style={{ fontSize: 14, color: 'var(--plum-600)', fontWeight: 600 }}>{post.date}</div>
+                            <h3 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, margin: 0 }}>
+                                <Link href={newsShow(post.slug)} style={{ color: 'var(--ink-900)', textDecoration: 'none' }}>
+                                    {post.title}
+                                </Link>
+                            </h3>
+                            {post.summary && <p style={{ margin: 0 }}>{post.summary}</p>}
+                        </article>
                     ))}
                 </div>
             </div>
@@ -1792,7 +1741,15 @@ function SiteFooter() {
 
 // ---------- Page ----------
 
-export default function Welcome({ nextFilm, upcomingFilms }: { nextFilm: ScreeningData | null; upcomingFilms: ScreeningData[] }) {
+export default function Welcome({
+    nextFilm,
+    upcomingFilms,
+    latestPosts,
+}: {
+    nextFilm: ScreeningData | null;
+    upcomingFilms: ScreeningData[];
+    latestPosts: PostSummary[];
+}) {
     return (
         <>
             <Head title="Epping at the Movies — Community cinema in Epping">
@@ -1855,7 +1812,7 @@ export default function Welcome({ nextFilm, upcomingFilms }: { nextFilm: Screeni
                         <VolunteerSection />
                         <SponsorsSection />
                         <AboutSection />
-                        <SocialSection />
+                        <NewsSection posts={latestPosts} />
                         <NewsletterBand />
                     </main>
                     <SiteFooter />

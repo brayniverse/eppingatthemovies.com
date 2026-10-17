@@ -1,8 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { ScreeningStatus } from '@/types';
+import type { PublishingStatus } from '@/types';
 
-const statusClasses: Record<ScreeningStatus, string> = {
+const statusClasses: Record<PublishingStatus, string> = {
     draft: 'bg-muted text-muted-foreground',
     in_review:
         'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
@@ -11,11 +11,11 @@ const statusClasses: Record<ScreeningStatus, string> = {
     cancelled: 'bg-red-100 text-red-900 dark:bg-red-500/20 dark:text-red-200',
 };
 
-export default function ScreeningStatusBadge({
+export default function PublishingStatusBadge({
     status,
     label,
 }: {
-    status: ScreeningStatus;
+    status: PublishingStatus;
     label: string;
 }) {
     return (

@@ -2,18 +2,22 @@
 
 namespace App\Notifications;
 
-use App\Models\Screening;
+use App\Concerns\HasPublishingWorkflow;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ScreeningRejected extends Notification implements ShouldQueue
+class PublishableSubmitted extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Screening $screening, public User $reviewer, public string $reason) {}
+    /**
+     * @param  Model&HasPublishingWorkflow  $publishable
+     */
+    public function __construct(public Model $publishable, public User $submitter) {}
 
     /**
      * Get the notification's delivery channels.
@@ -30,10 +34,11 @@ class ScreeningRejected extends Notification implements ShouldQueue
      */
     public function toMail(object $notifiable): MailMessage
     {
+        $title = $this->publishable->publishingTitle();
+
         return (new MailMessage)
-            ->subject("Changes requested: {$this->screening->title}")
-            ->line("{$this->reviewer->name} has sent {$this->screening->title} back to draft:")
-            ->line($this->reason)
-            ->action('Edit screening', route('admin.programme.show', $this->screening));
+            ->subject("Review requested: {$title}")
+            ->line("{$this->submitter->name} has submitted {$title} for review.")
+            ->action('Review it', $this->publishable->adminUrl());
     }
 }

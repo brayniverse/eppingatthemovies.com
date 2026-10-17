@@ -2,21 +2,22 @@
 
 namespace App\Models;
 
-use App\Enums\ScreeningStatus;
-use App\Enums\ScreeningTransition;
-use Database\Factories\ScreeningReviewFactory;
+use App\Enums\PublishingStatus;
+use App\Enums\PublishingTransition;
+use Database\Factories\PublishingReviewFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
- * A record of a screening moving between publishing statuses.
+ * A record of a screening or post moving between publishing statuses.
  */
 #[Fillable(['user_id', 'transition', 'from_status', 'to_status', 'comment'])]
-class ScreeningReview extends Model
+class PublishingReview extends Model
 {
-    /** @use HasFactory<ScreeningReviewFactory> */
+    /** @use HasFactory<PublishingReviewFactory> */
     use HasFactory;
 
     /**
@@ -27,18 +28,20 @@ class ScreeningReview extends Model
     protected function casts(): array
     {
         return [
-            'transition' => ScreeningTransition::class,
-            'from_status' => ScreeningStatus::class,
-            'to_status' => ScreeningStatus::class,
+            'transition' => PublishingTransition::class,
+            'from_status' => PublishingStatus::class,
+            'to_status' => PublishingStatus::class,
         ];
     }
 
     /**
-     * @return BelongsTo<Screening, $this>
+     * Get the screening or post that changed status.
+     *
+     * @return MorphTo<Model, $this>
      */
-    public function screening(): BelongsTo
+    public function reviewable(): MorphTo
     {
-        return $this->belongsTo(Screening::class);
+        return $this->morphTo();
     }
 
     /**

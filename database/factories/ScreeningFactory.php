@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use App\Models\Venue;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -15,7 +15,7 @@ class ScreeningFactory extends Factory
     public function definition(): array
     {
         return [
-            'status' => ScreeningStatus::Approved,
+            'status' => PublishingStatus::Approved,
             'imdb_id' => null,
             'tmdb_id' => null,
             'starts_at' => fake()->dateTimeBetween('now', '+6 months')->format('Y-m-d').' 19:30:00',
@@ -38,17 +38,17 @@ class ScreeningFactory extends Factory
 
     public function draft(): static
     {
-        return $this->state(fn () => ['status' => ScreeningStatus::Draft]);
+        return $this->state(fn () => ['status' => PublishingStatus::Draft]);
     }
 
     public function inReview(): static
     {
-        return $this->state(fn () => ['status' => ScreeningStatus::InReview]);
+        return $this->state(fn () => ['status' => PublishingStatus::InReview]);
     }
 
     public function cancelled(): static
     {
-        return $this->state(fn () => ['status' => ScreeningStatus::Cancelled]);
+        return $this->state(fn () => ['status' => PublishingStatus::Cancelled]);
     }
 
     /**

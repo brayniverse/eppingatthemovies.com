@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
+use App\Models\Post;
 use App\Models\Screening;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,6 +20,7 @@ class WelcomeController extends Controller
         return Inertia::render('welcome', [
             'nextFilm' => $nextFilm ? $this->formatScreening($nextFilm) : null,
             'upcomingFilms' => $upcomingFilms->map(fn ($screening) => $this->formatScreening($screening))->values(),
+            'latestPosts' => Post::visible()->orderByDesc('visible_after')->latest()->take(3)->get()->map(fn (Post $post) => NewsController::summary($post)),
         ]);
     }
 
@@ -50,7 +52,7 @@ class WelcomeController extends Controller
             'location' => $screening->venue?->name,
             'address' => $screening->venue?->address,
             'eventbriteUrl' => $screening->eventbrite_url,
-            'cancelled' => $screening->status === ScreeningStatus::Cancelled,
+            'cancelled' => $screening->status === PublishingStatus::Cancelled,
         ];
     }
 }

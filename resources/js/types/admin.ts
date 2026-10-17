@@ -25,7 +25,7 @@ export type PermissionOption = {
     grantable: boolean;
 };
 
-export type ScreeningStatus = 'draft' | 'in_review' | 'approved' | 'cancelled';
+export type PublishingStatus = 'draft' | 'in_review' | 'approved' | 'cancelled';
 
 export type ScreeningFormValues = {
     title: string | null;
@@ -50,4 +50,12 @@ export type ScreeningFormValues = {
 export type VenueOption = {
     id: number;
     name: string;
+};
+
+export type PostSummary = {
+    slug: string;
+    title: string;
+    summary: string | null;
+    cover_image_url: string | null;
+    date: string;
 };

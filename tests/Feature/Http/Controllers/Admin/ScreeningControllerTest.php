@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\Permission;
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use App\Models\Venue;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -47,7 +47,7 @@ describe('store', function () {
 
         expect(Screening::sole())
             ->title->toBe('Paddington')
-            ->status->toBe(ScreeningStatus::Draft);
+            ->status->toBe(PublishingStatus::Draft);
     });
 
     it('stores UK times in UTC, prices in pence and cast as a list', function () {
@@ -147,7 +147,7 @@ describe('update', function () {
             ->put(route('admin.programme.update', $screening), ['title' => 'Renamed', 'status' => 'approved'])
             ->assertSessionHasNoErrors();
 
-        expect($screening->fresh()->status)->toBe(ScreeningStatus::Draft);
+        expect($screening->fresh()->status)->toBe(PublishingStatus::Draft);
     });
 });
 

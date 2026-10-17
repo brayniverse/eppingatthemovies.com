@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,12 +15,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('screenings', function (Blueprint $table) {
-            $table->string('status')->default(ScreeningStatus::Draft->value)->index()->after('id');
+            $table->string('status')->default(PublishingStatus::Draft->value)->index()->after('id');
             $table->dateTime('starts_at')->nullable()->change();
             $table->unsignedInteger('adult_price')->nullable()->change();
         });
 
-        DB::table('screenings')->update(['status' => ScreeningStatus::Approved->value]);
+        DB::table('screenings')->update(['status' => PublishingStatus::Approved->value]);
     }
 
     /**

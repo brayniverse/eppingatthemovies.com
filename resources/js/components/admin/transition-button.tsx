@@ -1,5 +1,4 @@
 import { Form } from '@inertiajs/react';
-import ScreeningTransitionController from '@/actions/App/Http/Controllers/Admin/ScreeningTransitionController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { RouteFormDefinition } from '@/wayfinder';
 
 export type TransitionOption = {
     value: string;
@@ -21,10 +21,10 @@ export type TransitionOption = {
 };
 
 export default function TransitionButton({
-    screeningId,
+    form,
     transition,
 }: {
-    screeningId: number;
+    form: RouteFormDefinition<'post'>;
     transition: TransitionOption;
 }) {
     const destructive = ['reject', 'unpublish', 'cancel'].includes(
@@ -46,10 +46,7 @@ export default function TransitionButton({
                         : 'Add an optional comment for the history.'}
                 </DialogDescription>
                 <Form
-                    {...ScreeningTransitionController.store.form({
-                        screening: screeningId,
-                        transition: transition.value,
-                    })}
+                    {...form}
                     options={{ preserveScroll: true }}
                     className="space-y-4"
                 >

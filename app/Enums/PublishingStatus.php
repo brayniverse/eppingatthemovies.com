@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ScreeningStatus: string
+enum PublishingStatus: string
 {
     case Draft = 'draft';
     case InReview = 'in_review';

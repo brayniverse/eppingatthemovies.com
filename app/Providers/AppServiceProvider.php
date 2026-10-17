@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Post;
+use App\Models\Screening;
 use App\Policies\RolePolicy;
 use App\Services\TmdbService;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::policy(Role::class, RolePolicy::class);
+
+        Relation::morphMap([
+            'screening' => Screening::class,
+            'post' => Post::class,
+        ]);
     }
 
     /**

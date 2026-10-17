@@ -1,29 +1,24 @@
 import { Head, Link } from '@inertiajs/react';
 import ScreeningController from '@/actions/App/Http/Controllers/Admin/ScreeningController';
+import ScreeningTransitionController from '@/actions/App/Http/Controllers/Admin/ScreeningTransitionController';
 import ConfirmDelete from '@/components/admin/confirm-delete';
-import ScreeningStatusBadge from '@/components/admin/screening-status-badge';
+import PublishingHistory from '@/components/admin/publishing-history';
+import type { HistoryEntry } from '@/components/admin/publishing-history';
+import PublishingStatusBadge from '@/components/admin/publishing-status-badge';
 import TransitionButton from '@/components/admin/transition-button';
 import type { TransitionOption } from '@/components/admin/transition-button';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { edit, index } from '@/routes/admin/programme';
-import type { ScreeningFormValues, ScreeningStatus } from '@/types';
+import type { ScreeningFormValues, PublishingStatus } from '@/types';
 
 type ScreeningDetails = ScreeningFormValues & {
     id: number;
-    status: ScreeningStatus;
+    status: PublishingStatus;
     status_label: string;
     is_public: boolean;
     venue: { name: string; address: string | null } | null;
     missing_details: string[];
-};
-
-type HistoryEntry = {
-    id: number;
-    user: string;
-    description: string;
-    comment: string | null;
-    created_at: string;
 };
 
 function formatLocal(value: string | null): string | null {
@@ -74,7 +69,7 @@ export default function ShowScreening({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-2">
                         <div className="flex items-center gap-2">
-                            <ScreeningStatusBadge
+                            <PublishingStatusBadge
                                 status={screening.status}
                                 label={screening.status_label}
                             />
@@ -105,7 +100,10 @@ export default function ShowScreening({
                         {transitions.map((transition) => (
                             <TransitionButton
                                 key={transition.value}
-                                screeningId={screening.id}
+                                form={ScreeningTransitionController.store.form({
+                                    screening: screening.id,
+                                    transition: transition.value,
+                                })}
                                 transition={transition}
                             />
                         ))}
@@ -163,36 +161,7 @@ export default function ShowScreening({
                     </p>
                 )}
 
-                <section className="space-y-4">
-                    <Heading variant="small" title="History" />
-                    {history.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            No status changes yet.
-                        </p>
-                    ) : (
-                        <ol className="space-y-4">
-                            {history.map((entry) => (
-                                <li key={entry.id} className="text-sm">
-                                    <div>
-                                        <span className="font-medium">
-                                            {entry.user}
-                                        </span>{' '}
-                                        {entry.description}
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            · {entry.created_at}
-                                        </span>
-                                    </div>
-                                    {entry.comment && (
-                                        <p className="mt-1 border-l-2 pl-3 whitespace-pre-line text-muted-foreground">
-                                            {entry.comment}
-                                        </p>
-                                    )}
-                                </li>
-                            ))}
-                        </ol>
-                    )}
-                </section>
+                <PublishingHistory history={history} />
 
                 {can.delete && (
                     <div className="space-y-4">

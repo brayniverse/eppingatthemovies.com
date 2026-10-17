@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Screening extends Model
 {
@@ -103,6 +104,12 @@ class Screening extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (Screening $screening) {
+            if ($screening->slug === null && $screening->title !== null && $screening->status?->isPublic()) {
+                $screening->assignSlug();
+            }
+        });
+
         static::updated(function (Screening $screening) {
             if ($screening->wasChanged(self::EVENTBRITE_DETAILS)) {
                 $screening->queueEventbriteSync();
@@ -192,6 +199,42 @@ class Screening extends Model
         $this->forceFill(['eventbrite_sync_status' => EventbriteSyncStatus::Pending, 'eventbrite_sync_error' => null])->saveQuietly();
 
         SyncEventbriteEvent::dispatch($this)->afterCommit();
+    }
+
+    /**
+     * Give the screening the public URL slug it keeps from then on, even if its title or date changes.
+     *
+     * The film's title is used when no other screening has it, then the title with the month and
+     * year of the screening, and finally a number.
+     */
+    public function assignSlug(): static
+    {
+        $base = Str::slug($this->title) ?: 'film';
+        $candidates = [$base];
+
+        if ($this->starts_at !== null) {
+            $candidates[] = $base.'-'.Str::lower($this->starts_at->setTimezone(config('app.display_timezone'))->format('M-Y'));
+        }
+
+        $slug = collect($candidates)->first(fn (string $candidate) => ! $this->slugIsTaken($candidate));
+
+        $fallback = end($candidates);
+
+        for ($suffix = 2; $slug === null; $suffix++) {
+            $slug = $this->slugIsTaken("{$fallback}-{$suffix}") ? null : "{$fallback}-{$suffix}";
+        }
+
+        $this->slug = $slug;
+
+        return $this;
+    }
+
+    private function slugIsTaken(string $slug): bool
+    {
+        return static::withTrashed()
+            ->where('slug', $slug)
+            ->when($this->exists, fn (Builder $query) => $query->whereKeyNot($this->getKey()))
+            ->exists();
     }
 
     public function scopeUpcoming(Builder $query): void

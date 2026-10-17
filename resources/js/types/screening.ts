@@ -1,0 +1,26 @@
+export type ScreeningData = {
+    id: number;
+    slug: string;
+    title: string | null;
+    director: string | null;
+    year: number | null;
+    runtime: number | null;
+    certificate: string | null;
+    synopsis: string | null;
+    cast: string[];
+    posterUrl: string | null;
+    backdropUrl: string | null;
+    date: string;
+    dateWithYear: string;
+    dateShort: { day: string; num: string; mon: string };
+    time: string;
+    doorsTime: string;
+    adultPrice: string;
+    childPrice: string | null;
+    location: string | null;
+    address: string | null;
+    eventbriteUrl: string | null;
+    eventbriteEventId: string | null;
+    availability: 'sold_out' | 'few_left' | null;
+    cancelled: boolean;
+};

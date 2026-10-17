@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\Screening;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -16,6 +17,10 @@ class SitemapController extends Controller
             ['url' => route('home'), 'lastModified' => null],
             ['url' => route('news.index'), 'lastModified' => null],
             ['url' => route('volunteer.create'), 'lastModified' => null],
+            ...Screening::visible()->whereNotNull('slug')->orderByDesc('starts_at')->get()->map(fn (Screening $screening) => [
+                'url' => route('films.show', $screening->slug),
+                'lastModified' => $screening->updated_at,
+            ]),
             ...Post::visible()->orderByDesc('visible_after')->latest()->get()->map(fn (Post $post) => [
                 'url' => route('news.show', $post->slug),
                 'lastModified' => $post->updated_at,

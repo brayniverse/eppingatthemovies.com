@@ -137,3 +137,36 @@ test('ticket availability compares tickets sold with the capacity', function (?i
     'none left' => [100, TicketAvailability::SoldOut],
     'oversold' => [103, TicketAvailability::SoldOut],
 ]);
+
+test('a screening gets a slug from its title once it is approved', function () {
+    $screening = Screening::factory()->draft()->withTitle('The Grand Budapest Hotel')->create();
+
+    expect($screening->slug)->toBeNull();
+
+    $screening->forceFill(['status' => PublishingStatus::Approved])->save();
+
+    expect($screening->fresh()->slug)->toBe('the-grand-budapest-hotel');
+});
+
+test('a screening keeps its slug when its title changes', function () {
+    $screening = Screening::factory()->withTitle('Jaws')->create();
+
+    $screening->update(['title' => 'Jaws 2']);
+
+    expect($screening->fresh()->slug)->toBe('jaws');
+});
+
+test('a repeat showing of a film gets the month and year in its slug, then a number', function () {
+    Screening::factory()->withTitle('Jaws')->create(['starts_at' => '2027-07-02 19:30:00']);
+    $repeat = Screening::factory()->withTitle('Jaws')->create(['starts_at' => '2029-08-03 19:30:00']);
+    $sameMonth = Screening::factory()->withTitle('Jaws')->create(['starts_at' => '2029-08-17 19:30:00']);
+
+    expect($repeat->slug)->toBe('jaws-aug-2029')
+        ->and($sameMonth->slug)->toBe('jaws-aug-2029-2');
+});
+
+test('a deleted screening keeps its slug from being reused', function () {
+    Screening::factory()->withTitle('Jaws')->create()->delete();
+
+    expect(Screening::factory()->withTitle('Jaws')->create(['starts_at' => '2029-08-03 19:30:00'])->slug)->toBe('jaws-aug-2029');
+});

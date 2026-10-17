@@ -12,7 +12,6 @@ use App\Notifications\VolunteerApplicationReceived;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Validation\ValidationException;
 
 class SubmitVolunteerApplication
 {
@@ -20,17 +19,25 @@ class SubmitVolunteerApplication
      * Record one application per chosen role, attached to the signed-in user, to the user
      * with that email, or to a new user without a password.
      *
-     * @param  array{name: string, email: string, phone?: string|null, message?: string|null, roles: list<int|string>}  $details
-     * @return Collection<int, VolunteerApplication>
+     * Roles the person already has, or has a pending application for, are silently skipped,
+     * so the form never reveals anything about someone else's email address.
      *
-     * @throws ValidationException when the person has already applied for, or already has, one of the roles
+     * @param  array{name: string, email: string, phone?: string|null, message?: string|null, roles: list<int|string>}  $details
+     * @return Collection<int, VolunteerApplication> the applications created, which may be none
      */
     public function __invoke(array $details, ?User $signedInUser): Collection
     {
         $user = $signedInUser ?? User::firstWhere('email', $details['email']);
-        $volunteerRoles = VolunteerRole::whereKey($details['roles'])->ordered()->get();
+        $volunteerRoles = VolunteerRole::whereKey($details['roles'])
+            ->when($user, fn ($query) => $query
+                ->whereDoesntHave('members', fn ($query) => $query->whereKey($user->id))
+                ->whereDoesntHave('applications', fn ($query) => $query->where('user_id', $user->id)->where('status', ApplicationStatus::Pending)))
+            ->ordered()
+            ->get();
 
-        $this->ensureNotAlreadyApplied($volunteerRoles, $user);
+        if ($volunteerRoles->isEmpty()) {
+            return collect();
+        }
 
         $applications = DB::transaction(function () use ($details, $user, $volunteerRoles) {
             $user ??= User::create([
@@ -58,31 +65,5 @@ class SubmitVolunteerApplication
         );
 
         return $applications;
-    }
-
-    /**
-     * @param  Collection<int, VolunteerRole>  $volunteerRoles
-     */
-    private function ensureNotAlreadyApplied(Collection $volunteerRoles, ?User $user): void
-    {
-        if ($user === null) {
-            return;
-        }
-
-        $messages = $volunteerRoles->map(function (VolunteerRole $volunteerRole) use ($user) {
-            if ($volunteerRole->members()->whereKey($user->id)->exists()) {
-                return "This email address is already a {$volunteerRole->title} volunteer.";
-            }
-
-            if ($volunteerRole->applications()->where('user_id', $user->id)->where('status', ApplicationStatus::Pending)->exists()) {
-                return "There's already an application for {$volunteerRole->title} with this email address.";
-            }
-
-            return null;
-        })->filter()->values();
-
-        if ($messages->isNotEmpty()) {
-            throw ValidationException::withMessages(['roles' => $messages->all()]);
-        }
     }
 }

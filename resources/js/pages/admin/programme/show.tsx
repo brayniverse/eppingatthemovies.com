@@ -28,6 +28,9 @@ type ScreeningDetails = ScreeningFormValues & {
 
 type EventbriteDetails = {
     url: string | null;
+    dashboard_url: string | null;
+    tickets_sold: number | null;
+    capacity: number | null;
     sync_status: 'pending' | 'synced' | 'failed' | null;
     sync_status_label: string | null;
     sync_error: string | null;
@@ -76,17 +79,35 @@ function EventbriteSync({
         <div className="space-y-3 rounded-lg border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-medium">Eventbrite</h3>
-                {eventbrite.url && (
-                    <a
-                        href={eventbrite.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-sm underline underline-offset-4"
-                    >
-                        Open event on Eventbrite
-                    </a>
-                )}
+                <div className="flex flex-wrap gap-4">
+                    {eventbrite.url && (
+                        <a
+                            href={eventbrite.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm underline underline-offset-4"
+                        >
+                            Event page
+                        </a>
+                    )}
+                    {eventbrite.dashboard_url && (
+                        <a
+                            href={eventbrite.dashboard_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-sm underline underline-offset-4"
+                        >
+                            Eventbrite dashboard
+                        </a>
+                    )}
+                </div>
             </div>
+            {eventbrite.tickets_sold !== null && (
+                <p className="text-sm">
+                    {eventbrite.tickets_sold} of {eventbrite.capacity ?? '?'}{' '}
+                    tickets sold
+                </p>
+            )}
             {eventbrite.sync_status_label && (
                 <p className="text-sm text-muted-foreground">
                     {eventbrite.sync_status_label}

@@ -14,6 +14,7 @@ type ScreeningRow = {
     starts_at: string | null;
     visible_after: string | null;
     venue: string | null;
+    tickets: { sold: number; capacity: number | null } | null;
 };
 
 type When = 'upcoming' | 'past' | 'all';
@@ -131,6 +132,9 @@ export default function ProgrammeIndex({
                                 <th className="px-4 py-3 font-medium">
                                     Announce on
                                 </th>
+                                <th className="px-4 py-3 font-medium">
+                                    Tickets sold
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -163,12 +167,17 @@ export default function ProgrammeIndex({
                                         {screening.visible_after ??
                                             'When approved'}
                                     </td>
+                                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                                        {screening.tickets
+                                            ? `${screening.tickets.sold} / ${screening.tickets.capacity ?? '?'}`
+                                            : '—'}
+                                    </td>
                                 </tr>
                             ))}
                             {screenings.data.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={5}
+                                        colSpan={6}
                                         className="px-4 py-6 text-center text-muted-foreground"
                                     >
                                         No screenings match these filters.

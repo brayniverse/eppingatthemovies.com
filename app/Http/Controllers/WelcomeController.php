@@ -71,6 +71,7 @@ class WelcomeController extends Controller
             'location' => $screening->venue?->name,
             'address' => $screening->venue?->address,
             'eventbriteUrl' => $screening->eventbrite_url,
+            'availability' => $screening->ticketAvailability()?->value,
             'cancelled' => $screening->status === PublishingStatus::Cancelled,
         ];
     }

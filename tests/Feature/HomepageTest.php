@@ -114,6 +114,20 @@ test('homepage screening data includes eventbriteUrl when set', function () {
         );
 });
 
+test('homepage screening data says when tickets are running out', function () {
+    Screening::factory()->create([
+        'starts_at' => now()->addDays(7),
+        'visible_after' => null,
+        'capacity' => 100,
+        'eventbrite_tickets_sold' => 100,
+    ]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page
+            ->where('nextFilm.availability', 'sold_out')
+        );
+});
+
 test('homepage screening data includes required fields', function () {
     Screening::factory()->create([
         'title' => 'Test Film',

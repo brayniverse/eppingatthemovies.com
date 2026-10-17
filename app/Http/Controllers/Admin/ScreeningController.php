@@ -34,7 +34,7 @@ class ScreeningController extends Controller
         $when = $filters['when'] ?? 'upcoming';
 
         $screenings = Screening::query()
-            ->with('venue:id,name')
+            ->with('venue:id,name,capacity')
             ->when($status, fn ($query, string $status) => $query->where('status', $status))
             ->when($when === 'upcoming', fn ($query) => $query
                 ->where(fn ($query) => $query->whereNull('starts_at')->orWhere('starts_at', '>=', now()))
@@ -52,6 +52,10 @@ class ScreeningController extends Controller
                 'starts_at' => $this->displayTime($screening->starts_at),
                 'visible_after' => $this->displayTime($screening->visible_after),
                 'venue' => $screening->venue?->name,
+                'tickets' => $screening->eventbrite_tickets_sold === null ? null : [
+                    'sold' => $screening->eventbrite_tickets_sold,
+                    'capacity' => $screening->ticket_capacity,
+                ],
             ]);
 
         return Inertia::render('admin/programme/index', [
@@ -104,6 +108,9 @@ class ScreeningController extends Controller
             ],
             'eventbrite' => [
                 'url' => $screening->eventbrite_url,
+                'dashboard_url' => $screening->eventbriteDashboardUrl(),
+                'tickets_sold' => $screening->eventbrite_tickets_sold,
+                'capacity' => $screening->ticket_capacity,
                 'sync_status' => $screening->eventbrite_sync_status,
                 'sync_status_label' => $screening->eventbrite_sync_status?->label(),
                 'sync_error' => $screening->eventbrite_sync_error,

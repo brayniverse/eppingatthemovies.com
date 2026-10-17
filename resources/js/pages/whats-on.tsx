@@ -96,7 +96,7 @@ export default function WhatsOn({ films }: { films: ScreeningData[] }) {
                 style={{
                     color: 'var(--plum-600)',
                     fontWeight: 600,
-                    textDecoration: 'none',
+                    textDecoration: 'underline',
                 }}
             >
                 Films we've shown before →

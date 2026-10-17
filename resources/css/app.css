@@ -454,6 +454,38 @@
     color: var(--eatm-accent);
 }
 
+.eatm-page .eatm-nav-link[aria-current='page'] {
+    color: var(--eatm-accent);
+    border-bottom-color: currentColor;
+}
+
+.eatm-page a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.08em;
+}
+
+.eatm-page .eatm-skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 1000;
+    padding: 12px 18px;
+    border-radius: 6px;
+    background: var(--plum-700);
+    color: var(--cream-50);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    text-decoration: none;
+}
+.eatm-page .eatm-skip-link:focus {
+    top: 16px;
+}
+
+.eatm-page main:focus {
+    outline: none;
+}
+
 .eatm-page .eatm-on-dark {
     --eatm-focus: var(--marquee-500);
 }

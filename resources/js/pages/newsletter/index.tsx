@@ -72,7 +72,7 @@ export default function NewsletterIndex({
                                     href={show(edition.slug)}
                                     style={{
                                         color: 'inherit',
-                                        textDecoration: 'none',
+                                        textDecoration: 'underline',
                                     }}
                                 >
                                     {edition.subject}

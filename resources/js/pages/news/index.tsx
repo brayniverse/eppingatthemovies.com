@@ -70,7 +70,7 @@ export default function NewsIndex({
                                     href={show(post.slug)}
                                     style={{
                                         color: 'inherit',
-                                        textDecoration: 'none',
+                                        textDecoration: 'underline',
                                     }}
                                 >
                                     {post.title}

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { about, dashboard, faq, home, visit, whatsOn } from '@/routes';
 import { index as filmsIndex } from '@/routes/films';
@@ -7,12 +7,14 @@ import { index as newsletterIndex } from '@/routes/newsletter';
 import { create as sponsorCreate } from '@/routes/sponsor';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
-const navLinkStyle = {
-    fontFamily: 'var(--font-ui)',
-    fontWeight: 600,
-    color: 'var(--plum-600)',
-    textDecoration: 'none',
-};
+const headerLinks = [
+    ["What's on", whatsOn()],
+    ['News', newsIndex()],
+    ['Newsletter', newsletterIndex()],
+    ['Visit', visit()],
+    ['Volunteer', volunteerCreate()],
+    ['My bookings', dashboard()],
+] as const;
 
 const footerLinks = [
     ['About', about()],
@@ -26,9 +28,20 @@ const footerLinks = [
 ] as const;
 
 /**
+ * Whether the visitor is on the page a link points to, or a page beneath it.
+ */
+function isCurrent(currentPath: string, href: string): boolean {
+    const linkPath = new URL(href, 'http://localhost').pathname;
+
+    return currentPath === linkPath || currentPath.startsWith(`${linkPath}/`);
+}
+
+/**
  * Chrome for public pages other than the homepage, using the homepage's design tokens.
  */
 export default function PublicLayout({ children }: { children: ReactNode }) {
+    const currentPath = usePage().url.split('?')[0];
+
     return (
         <div
             className="eatm-page"
@@ -38,6 +51,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                 color: 'var(--ink-900)',
             }}
         >
+            <a href="#main" className="eatm-skip-link">
+                Skip to main content
+            </a>
             <header style={{ borderBottom: '1px solid rgba(0,0,0,.08)' }}>
                 <div
                     className="eatm-container"
@@ -45,6 +61,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        flexWrap: 'wrap',
                         gap: 16,
                         padding: '16px var(--gutter)',
                     }}
@@ -55,6 +72,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 12,
+                            minHeight: 44,
                             textDecoration: 'none',
                             color: 'inherit',
                         }}
@@ -75,34 +93,33 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         </span>
                     </Link>
                     <nav
+                        aria-label="Main"
                         style={{
                             display: 'flex',
                             flexWrap: 'wrap',
-                            gap: '8px 20px',
+                            gap: '0 20px',
                         }}
                     >
-                        <Link href={whatsOn()} style={navLinkStyle}>
-                            What's on
-                        </Link>
-                        <Link href={newsIndex()} style={navLinkStyle}>
-                            News
-                        </Link>
-                        <Link href={newsletterIndex()} style={navLinkStyle}>
-                            Newsletter
-                        </Link>
-                        <Link href={visit()} style={navLinkStyle}>
-                            Visit
-                        </Link>
-                        <Link href={volunteerCreate()} style={navLinkStyle}>
-                            Volunteer
-                        </Link>
-                        <Link href={dashboard()} style={navLinkStyle}>
-                            My bookings
-                        </Link>
+                        {headerLinks.map(([label, href]) => (
+                            <Link
+                                key={label}
+                                href={href}
+                                className="eatm-nav-link"
+                                aria-current={
+                                    isCurrent(currentPath, href.url)
+                                        ? 'page'
+                                        : undefined
+                                }
+                            >
+                                {label}
+                            </Link>
+                        ))}
                     </nav>
                 </div>
             </header>
             <main
+                id="main"
+                tabIndex={-1}
                 className="eatm-container"
                 style={{ padding: 'clamp(32px, 6vw, 64px) var(--gutter)' }}
             >
@@ -115,12 +132,21 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                     style={{
                         display: 'flex',
                         flexWrap: 'wrap',
-                        gap: '8px 24px',
+                        gap: '0 24px',
                         padding: '24px var(--gutter)',
                     }}
                 >
                     {footerLinks.map(([label, href]) => (
-                        <Link key={label} href={href} style={navLinkStyle}>
+                        <Link
+                            key={label}
+                            href={href}
+                            className="eatm-nav-link"
+                            aria-current={
+                                isCurrent(currentPath, href.url)
+                                    ? 'page'
+                                    : undefined
+                            }
+                        >
                             {label}
                         </Link>
                     ))}

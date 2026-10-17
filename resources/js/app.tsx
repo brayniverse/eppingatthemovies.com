@@ -17,8 +17,10 @@ createInertiaApp({
             case name === 'about':
             case name === 'faq':
             case name === 'visit':
+            case name === 'sponsor':
             case name.startsWith('films/'):
             case name.startsWith('news/'):
+            case name.startsWith('newsletter/'):
             case name.startsWith('volunteer/'):
                 return null;
             case name.startsWith('auth/'):

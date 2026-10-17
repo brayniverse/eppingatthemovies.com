@@ -39,7 +39,7 @@ export default function NewsShow({
                     style={{
                         color: 'var(--plum-600)',
                         fontWeight: 600,
-                        textDecoration: 'none',
+                        textDecoration: 'underline',
                     }}
                 >
                     ← All news

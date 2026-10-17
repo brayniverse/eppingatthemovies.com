@@ -41,7 +41,7 @@ export default function About() {
                     style={{
                         color: 'var(--plum-600)',
                         fontWeight: 600,
-                        textDecoration: 'none',
+                        textDecoration: 'underline',
                     }}
                 >
                     See what's on →
@@ -51,7 +51,7 @@ export default function About() {
                     style={{
                         color: 'var(--plum-600)',
                         fontWeight: 600,
-                        textDecoration: 'none',
+                        textDecoration: 'underline',
                     }}
                 >
                     Volunteer with us →
@@ -61,7 +61,7 @@ export default function About() {
                     style={{
                         color: 'var(--plum-600)',
                         fontWeight: 600,
-                        textDecoration: 'none',
+                        textDecoration: 'underline',
                     }}
                 >
                     Become a sponsor →

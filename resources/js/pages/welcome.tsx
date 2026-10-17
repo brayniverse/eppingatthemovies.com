@@ -96,6 +96,7 @@ function RoleIcon({ name }: { name: string }) {
 }
 
 function SectionHeader({
+    id,
     eyebrow,
     title,
     sub,
@@ -103,6 +104,7 @@ function SectionHeader({
     inverse = false,
     action,
 }: {
+    id?: string;
     eyebrow?: string;
     title: string;
     sub?: string | null;
@@ -132,6 +134,7 @@ function SectionHeader({
                     </div>
                 )}
                 <h2
+                    id={id}
                     style={{
                         fontFamily: 'var(--font-display)',
                         fontWeight: 700,
@@ -148,7 +151,7 @@ function SectionHeader({
                     <p
                         style={{
                             fontSize: '1.125rem',
-                            color: inverse ? 'rgba(245,236,217,.78)' : 'var(--ink-700)',
+                            color: inverse ? 'var(--cream-100)' : 'var(--ink-700)',
                             lineHeight: 1.5,
                             margin: 0,
                             maxWidth: '60ch',
@@ -266,6 +269,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                     <button
                         aria-label={open ? 'Close menu' : 'Open menu'}
                         aria-expanded={open}
+                        aria-controls="mobile-menu"
                         onClick={() => setOpen(!open)}
                         style={{
                             width: 48,
@@ -287,6 +291,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
 
             {open && (
                 <div
+                    id="mobile-menu"
                     style={{
                         borderTop: '1px solid var(--eatm-border)',
                         background: 'var(--cream-50)',
@@ -589,6 +594,7 @@ function ComingUpSection({ upcomingFilms }: { upcomingFilms: ScreeningData[] }) 
         <section id="whatson" aria-labelledby="comingup-heading" style={{ background: 'var(--cream-50)' }}>
             <div className="eatm-container" style={{ padding: 'clamp(56px, 8vw, 96px) var(--gutter)' }}>
                 <SectionHeader
+                    id="comingup-heading"
                     eyebrow="Coming up"
                     title="The rest of 2026."
                     sub="One carefully chosen film a month, on a Friday. Doors open half an hour before the film starts."
@@ -608,7 +614,7 @@ function ComingUpSection({ upcomingFilms }: { upcomingFilms: ScreeningData[] }) 
                     </p>
                 )}
                 <p style={{ marginTop: 'var(--s-6)', marginBottom: 0 }}>
-                    <Link href={whatsOn()} style={{ color: 'var(--plum-600)', fontWeight: 600, textDecoration: 'none' }}>
+                    <Link href={whatsOn()} style={{ color: 'var(--plum-600)', fontWeight: 600, textDecoration: 'underline' }}>
                         See the full programme →
                     </Link>
                 </p>
@@ -641,7 +647,7 @@ function FindUsSection() {
                 }}
             >
                 <div>
-                    <SectionHeader eyebrow="How to find us" title="In the heart of Epping." />
+                    <SectionHeader id="find-heading" eyebrow="How to find us" title="In the heart of Epping." />
                     <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 18, fontSize: '1.125rem' }}>
                         {[
                             {
@@ -864,7 +870,7 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                         fontWeight: 600,
                         fontSize: '1rem',
                         color: 'var(--marquee-500)',
-                        textDecoration: 'none',
+                        textDecoration: 'underline',
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 6,
@@ -1091,7 +1097,7 @@ function AboutSection() {
     return (
         <section
             id="about"
-            aria-labelledby="about-heading"
+            aria-label="About Epping at the Movies"
             style={{
                 background: 'var(--cream-100)',
                 borderTop: 'var(--bw-ticket)',
@@ -1134,9 +1140,10 @@ function NewsSection({ posts }: { posts: PostSummary[] }) {
     }
 
     return (
-        <section aria-labelledby="news-heading" style={{ background: 'var(--cream-50)' }}>
+        <section aria-labelledby="latest-news-heading" style={{ background: 'var(--cream-50)' }}>
             <div className="eatm-container" style={{ padding: 'clamp(48px, 7vw, 80px) var(--gutter)' }}>
                 <SectionHeader
+                    id="latest-news-heading"
                     eyebrow="Latest news"
                     title="From the projection booth."
                     action={
@@ -1147,7 +1154,7 @@ function NewsSection({ posts }: { posts: PostSummary[] }) {
                                 fontWeight: 600,
                                 fontSize: '1rem',
                                 color: 'var(--plum-600)',
-                                textDecoration: 'none',
+                                textDecoration: 'underline',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 6,
@@ -1377,7 +1384,16 @@ function SiteFooter() {
                             ['Newsletter', newsletterIndex().url],
                         ].map(([label, href]) => (
                             <li key={href}>
-                                <a href={href} style={{ color: '#d9c7b5', textDecoration: 'none' }}>
+                                <a
+                                    href={href}
+                                    style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        minHeight: 44,
+                                        color: '#d9c7b5',
+                                        textDecoration: 'underline',
+                                    }}
+                                >
                                     {label}
                                 </a>
                             </li>
@@ -1462,28 +1478,11 @@ export default function Welcome({
                 <div
                     style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1 }}
                 >
-                    <a
-                        href="#main"
-                        style={{
-                            position: 'absolute',
-                            top: -100,
-                            left: 16,
-                            background: 'var(--plum-700)',
-                            color: 'var(--cream-50)',
-                            padding: '12px 18px',
-                            borderRadius: 6,
-                            zIndex: 1000,
-                            fontFamily: 'var(--font-ui)',
-                            fontWeight: 600,
-                            textDecoration: 'none',
-                        }}
-                        onFocus={(e) => (e.currentTarget.style.top = '16px')}
-                        onBlur={(e) => (e.currentTarget.style.top = '-100px')}
-                    >
+                    <a href="#main" className="eatm-skip-link">
                         Skip to main content
                     </a>
                     <SiteHeader nextFilm={nextFilm} />
-                    <main id="main" style={{ flex: 1 }}>
+                    <main id="main" tabIndex={-1} style={{ flex: 1 }}>
                         <HeroPoster film={nextFilm} />
                         <ComingUpSection upcomingFilms={upcomingFilms} />
                         <FindUsSection />

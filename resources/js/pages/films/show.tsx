@@ -35,7 +35,7 @@ const eyebrowStyle = {
 const linkStyle = {
     color: 'var(--plum-600)',
     fontWeight: 600,
-    textDecoration: 'none',
+    textDecoration: 'underline',
 };
 
 function eyebrow(film: Props['film']): string {

@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', WelcomeController::class)->name('home');
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('robots.txt', RobotsController::class)->name('robots');
+Route::get('whats-on', [FilmController::class, 'upcoming'])->name('whats-on');
+Route::get('films', [FilmController::class, 'index'])->name('films.index');
 Route::get('films/{slug}', [FilmController::class, 'show'])->name('films.show');
 Route::get('news', [NewsController::class, 'index'])->name('news.index');
 Route::get('news/{slug}', [NewsController::class, 'show'])->name('news.show');

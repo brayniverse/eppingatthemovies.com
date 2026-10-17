@@ -2,11 +2,16 @@ import { Link } from '@inertiajs/react';
 import { Ticket } from 'lucide-react';
 import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import PublicLayout from '@/components/public-layout';
-import { FilmPoster, KeyFacts } from '@/components/screening-details';
+import {
+    FilmCard,
+    FilmGrid,
+    FilmPoster,
+    KeyFacts,
+} from '@/components/screening-details';
 import Seo from '@/components/seo';
 import { availabilityLabels, canBook } from '@/lib/screenings';
-import { home } from '@/routes';
-import { show } from '@/routes/films';
+import { whatsOn } from '@/routes';
+import { index } from '@/routes/films';
 import type { ScreeningData } from '@/types';
 
 type Props = {
@@ -28,6 +33,12 @@ const eyebrowStyle = {
     textTransform: 'uppercase',
     color: 'var(--plum-600)',
 } as const;
+
+const linkStyle = {
+    color: 'var(--plum-600)',
+    fontWeight: 600,
+    textDecoration: 'none',
+};
 
 function eyebrow(film: Props['film']): string {
     if (film.cancelled) {
@@ -118,48 +129,36 @@ function UpcomingFilms({ films }: { films: ScreeningData[] }) {
                 What's on next
             </h2>
             {films.length > 0 ? (
-                <div
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns:
-                            'repeat(auto-fill, minmax(180px, 1fr))',
-                        gap: 24,
-                    }}
-                >
+                <FilmGrid>
                     {films.map((upcoming) => (
-                        <Link
+                        <FilmCard
                             key={upcoming.id}
-                            href={show(upcoming.slug)}
-                            style={{ color: 'inherit', textDecoration: 'none' }}
-                        >
-                            <FilmPoster film={upcoming} />
-                            <div style={{ ...eyebrowStyle, marginTop: 12 }}>
-                                {upcoming.dateShort.day} ·{' '}
-                                {upcoming.dateShort.num}{' '}
-                                {upcoming.dateShort.mon}
-                            </div>
-                            <div
-                                style={{
-                                    fontFamily: 'var(--font-display)',
-                                    fontWeight: 700,
-                                    fontSize: 20,
-                                    marginTop: 4,
-                                }}
-                            >
-                                {upcoming.title}
-                            </div>
-                        </Link>
+                            film={upcoming}
+                            caption={`${upcoming.dateShort.day} · ${upcoming.dateShort.num} ${upcoming.dateShort.mon}`}
+                        />
                     ))}
-                </div>
+                </FilmGrid>
             ) : (
                 <p style={{ fontSize: 17, color: 'var(--ink-700)' }}>
-                    Our next programme is being finalised.{' '}
-                    <Link href={home()} style={{ color: 'var(--plum-600)' }}>
-                        Check the homepage
-                    </Link>{' '}
-                    for announcements.
+                    Our next programme is being finalised. Check back soon for
+                    announcements.
                 </p>
             )}
+            <p
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 24,
+                    marginTop: 32,
+                }}
+            >
+                <Link href={whatsOn()} style={linkStyle}>
+                    See the full programme →
+                </Link>
+                <Link href={index()} style={linkStyle}>
+                    More films we've shown →
+                </Link>
+            </p>
         </section>
     );
 }

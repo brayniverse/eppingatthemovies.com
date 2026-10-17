@@ -3,7 +3,9 @@
 use App\Enums\PublishingStatus;
 use App\Models\Post;
 use App\Models\Screening;
+use App\Models\Sponsor;
 use App\Models\Venue;
+use App\Models\VolunteerRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -173,4 +175,20 @@ test('homepage shows the three latest published posts', function () {
 
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page->has('latestPosts', 3));
+});
+
+test('homepage shows only visible volunteer roles and sponsors, in order', function () {
+    VolunteerRole::query()->update(['is_visible' => false]);
+    Sponsor::query()->delete();
+    VolunteerRole::factory()->create(['title' => 'Usher']);
+    Sponsor::factory()->create(['name' => 'Second', 'position' => 2]);
+    Sponsor::factory()->create(['name' => 'First', 'position' => 1]);
+    Sponsor::factory()->hidden()->create(['position' => 3]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page
+            ->has('volunteerRoles', 1)
+            ->where('volunteerRoles.0.title', 'Usher')
+            ->has('sponsors', 2)
+            ->where('sponsors.0.name', 'First'));
 });

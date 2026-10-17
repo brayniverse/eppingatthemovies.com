@@ -3,8 +3,11 @@ import {
     BookOpen,
     Clapperboard,
     FolderGit2,
+    HandHeart,
+    HandCoins,
     LayoutGrid,
     MapPin,
+    Newspaper,
     ShieldCheck,
     Users,
 } from 'lucide-react';
@@ -35,6 +38,9 @@ const mainNavItems: NavItem[] = [
 
 const adminSectionIcons: Record<string, LucideIcon> = {
     programme: Clapperboard,
+    news: Newspaper,
+    'volunteer-roles': HandHeart,
+    sponsors: HandCoins,
     users: Users,
     roles: ShieldCheck,
     venues: MapPin,

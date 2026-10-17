@@ -7,13 +7,17 @@ use App\Http\Controllers\Admin\PostTransitionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ScreeningController;
 use App\Http\Controllers\Admin\ScreeningTransitionController;
+use App\Http\Controllers\Admin\SponsorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\Admin\VenueController;
+use App\Http\Controllers\Admin\VolunteerRoleController;
 use App\Models\Post;
 use App\Models\Screening;
+use App\Models\Sponsor;
 use App\Models\User;
 use App\Models\Venue;
+use App\Models\VolunteerRole;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
 
@@ -40,6 +44,22 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::put('news/{post}', [PostController::class, 'update'])->name('news.update')->can('update', 'post');
     Route::delete('news/{post}', [PostController::class, 'destroy'])->name('news.destroy')->can('delete', 'post');
     Route::post('news/{post}/transitions/{transition}', [PostTransitionController::class, 'store'])->name('news.transitions.store')->can('transition', ['post', 'transition']);
+
+    Route::get('volunteer-roles', [VolunteerRoleController::class, 'index'])->name('volunteer-roles.index')->can('viewAny', VolunteerRole::class);
+    Route::get('volunteer-roles/create', [VolunteerRoleController::class, 'create'])->name('volunteer-roles.create')->can('create', VolunteerRole::class);
+    Route::post('volunteer-roles', [VolunteerRoleController::class, 'store'])->name('volunteer-roles.store')->can('create', VolunteerRole::class);
+    Route::get('volunteer-roles/{volunteerRole}/edit', [VolunteerRoleController::class, 'edit'])->name('volunteer-roles.edit')->can('update', 'volunteerRole');
+    Route::put('volunteer-roles/{volunteerRole}', [VolunteerRoleController::class, 'update'])->name('volunteer-roles.update')->can('update', 'volunteerRole');
+    Route::post('volunteer-roles/{volunteerRole}/move', [VolunteerRoleController::class, 'move'])->name('volunteer-roles.move')->can('update', 'volunteerRole');
+    Route::delete('volunteer-roles/{volunteerRole}', [VolunteerRoleController::class, 'destroy'])->name('volunteer-roles.destroy')->can('delete', 'volunteerRole');
+
+    Route::get('sponsors', [SponsorController::class, 'index'])->name('sponsors.index')->can('viewAny', Sponsor::class);
+    Route::get('sponsors/create', [SponsorController::class, 'create'])->name('sponsors.create')->can('create', Sponsor::class);
+    Route::post('sponsors', [SponsorController::class, 'store'])->name('sponsors.store')->can('create', Sponsor::class);
+    Route::get('sponsors/{sponsor}/edit', [SponsorController::class, 'edit'])->name('sponsors.edit')->can('update', 'sponsor');
+    Route::put('sponsors/{sponsor}', [SponsorController::class, 'update'])->name('sponsors.update')->can('update', 'sponsor');
+    Route::post('sponsors/{sponsor}/move', [SponsorController::class, 'move'])->name('sponsors.move')->can('update', 'sponsor');
+    Route::delete('sponsors/{sponsor}', [SponsorController::class, 'destroy'])->name('sponsors.destroy')->can('delete', 'sponsor');
 
     Route::get('users', [UserController::class, 'index'])->name('users.index')->can('viewAny', User::class);
     Route::get('users/create', [UserController::class, 'create'])->name('users.create')->can('create', User::class);

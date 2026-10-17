@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import type { FormEvent} from 'react';
 import { useState } from 'react';
+import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
 import type { PostSummary } from '@/types';
@@ -54,6 +55,7 @@ interface ScreeningData {
     location: string | null;
     address: string | null;
     eventbriteUrl: string | null;
+    eventbriteEventId: string | null;
     availability: 'sold_out' | 'few_left' | null;
     cancelled: boolean;
 }
@@ -389,14 +391,13 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                         </a>
                     ))}
                     {canBook(nextFilm) ? (
-                        <a
-                            href={nextFilm.eventbriteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <EventbriteCheckoutLink
+                            eventId={nextFilm.eventbriteEventId}
+                            url={nextFilm.eventbriteUrl}
                             className="eatm-btn eatm-btn-marquee"
                         >
                             Book tickets
-                        </a>
+                        </EventbriteCheckoutLink>
                     ) : (
                         <a href="#whatson" className="eatm-btn eatm-btn-marquee">
                             What's on
@@ -409,15 +410,14 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                     style={{ marginLeft: 'auto', gap: 10, alignItems: 'center' }}
                 >
                     {canBook(nextFilm) ? (
-                        <a
-                            href={nextFilm.eventbriteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <EventbriteCheckoutLink
+                            eventId={nextFilm.eventbriteEventId}
+                            url={nextFilm.eventbriteUrl}
                             className="eatm-btn eatm-btn-marquee"
                             style={{ padding: '10px 16px', fontSize: 14, minHeight: 44 }}
                         >
                             Book tickets
-                        </a>
+                        </EventbriteCheckoutLink>
                     ) : (
                         <a
                             href="#whatson"
@@ -642,15 +642,14 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     <KeyFacts inverse={true} film={film} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 'var(--s-6)' }}>
                         {canBook(film) ? (
-                            <a
-                                href={film.eventbriteUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            <EventbriteCheckoutLink
+                                eventId={film.eventbriteEventId}
+                                url={film.eventbriteUrl}
                                 className="eatm-btn eatm-btn-marquee"
                                 style={{ boxShadow: 'var(--glow-marquee)' }}
                             >
                                 <Ticket size={18} /> Book on Eventbrite
-                            </a>
+                            </EventbriteCheckoutLink>
                         ) : film.availability === 'sold_out' && !film.cancelled ? (
                             <span
                                 className="eatm-btn eatm-btn-marquee"

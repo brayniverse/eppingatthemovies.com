@@ -106,11 +106,13 @@ test('homepage screening data includes eventbriteUrl when set', function () {
         'starts_at' => now()->addDays(7),
         'visible_after' => null,
         'eventbrite_url' => 'https://www.eventbrite.co.uk/e/test-event-123',
+        'eventbrite_event_id' => '123',
     ]);
 
     $this->get(route('home'))
         ->assertInertia(fn ($page) => $page
             ->where('nextFilm.eventbriteUrl', 'https://www.eventbrite.co.uk/e/test-event-123')
+            ->where('nextFilm.eventbriteEventId', '123')
         );
 });
 

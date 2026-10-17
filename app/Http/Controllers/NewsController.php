@@ -35,6 +35,7 @@ class NewsController extends Controller
             'post' => [
                 ...$this->summary($post),
                 'content_html' => $post->contentHtml(),
+                'published_at' => ($post->visible_after ?? $post->created_at)->toAtomString(),
             ],
         ]);
     }

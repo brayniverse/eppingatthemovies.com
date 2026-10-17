@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Accessibility,
     ArrowRight,
@@ -29,6 +29,7 @@ import {
 import type { FormEvent} from 'react';
 import { useState } from 'react';
 import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
+import Seo from '@/components/seo';
 import { dashboard } from '@/routes';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
@@ -1748,9 +1749,22 @@ export default function Welcome({
     volunteerRoles: VolunteerRole[];
     sponsors: Sponsor[];
 }) {
+    const { appUrl } = usePage().props;
+
     return (
         <>
-            <Head title="Epping at the Movies — Community cinema in Epping">
+            <Seo
+                title="Community cinema in Epping"
+                description="Epping at the Movies is a volunteer-run community cinema at Epping Town Hall. See what's on, book tickets and find out how to get involved."
+                jsonLd={{
+                    '@context': 'https://schema.org',
+                    '@type': 'Organization',
+                    name: 'Epping at the Movies',
+                    url: appUrl,
+                    logo: `${appUrl}/images/logo-primary.svg`,
+                }}
+            />
+            <Head>
                 <link
                     rel="preconnect"
                     href="https://fonts.googleapis.com"

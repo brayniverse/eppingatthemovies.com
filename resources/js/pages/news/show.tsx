@@ -1,20 +1,38 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import PublicLayout from '@/components/public-layout';
+import Seo from '@/components/seo';
 import { index } from '@/routes/news';
 import type { PostSummary } from '@/types';
 
 export default function NewsShow({
     post,
 }: {
-    post: PostSummary & { content_html: string };
+    post: PostSummary & { content_html: string; published_at: string };
 }) {
     return (
         <PublicLayout>
-            <Head title={post.title}>
-                {post.summary && (
-                    <meta name="description" content={post.summary} />
-                )}
-            </Head>
+            <Seo
+                title={post.title}
+                description={
+                    post.summary ??
+                    `${post.title}: news from Epping at the Movies, the community cinema at Epping Town Hall.`
+                }
+                image={post.cover_image_url}
+                type="article"
+                jsonLd={{
+                    '@context': 'https://schema.org',
+                    '@type': 'NewsArticle',
+                    headline: post.title,
+                    datePublished: post.published_at,
+                    ...(post.cover_image_url && {
+                        image: [post.cover_image_url],
+                    }),
+                    publisher: {
+                        '@type': 'Organization',
+                        name: 'Epping at the Movies',
+                    },
+                }}
+            />
             <article style={{ maxWidth: 720 }}>
                 <Link
                     href={index()}

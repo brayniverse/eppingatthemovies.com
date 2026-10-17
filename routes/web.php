@@ -8,12 +8,16 @@ use App\Http\Controllers\Auth\SignInLinkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventbriteWebhookController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 Route::get('news', [NewsController::class, 'index'])->name('news.index');
 Route::get('news/{slug}', [NewsController::class, 'show'])->name('news.show');
 Route::get('volunteer', [VolunteerController::class, 'create'])->name('volunteer.create');

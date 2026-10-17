@@ -208,3 +208,10 @@ test('homepage shows only visible volunteer roles and sponsors, in order', funct
             ->has('sponsors', 2)
             ->where('sponsors.0.name', 'First'));
 });
+
+test('pages share the app url so canonical links are absolute', function () {
+    config(['app.url' => 'https://eppingatthemovies.com/']);
+
+    $this->get(route('home'))
+        ->assertInertia(fn ($page) => $page->where('appUrl', 'https://eppingatthemovies.com'));
+});

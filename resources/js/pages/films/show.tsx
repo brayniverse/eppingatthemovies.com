@@ -1,6 +1,5 @@
 import { Link } from '@inertiajs/react';
 import { Ticket } from 'lucide-react';
-import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import PublicLayout from '@/components/public-layout';
 import {
     FilmCard,
@@ -9,7 +8,7 @@ import {
     KeyFacts,
 } from '@/components/screening-details';
 import Seo from '@/components/seo';
-import { availabilityLabels, canBook } from '@/lib/screenings';
+import { availabilityLabels, bookingNote, canBook } from '@/lib/screenings';
 import { visit, whatsOn } from '@/routes';
 import { index } from '@/routes/films';
 import type { ScreeningData } from '@/types';
@@ -77,24 +76,14 @@ function Booking({ film }: { film: Props['film'] }) {
                     alignItems: 'center',
                 }}
             >
-                {canBook(film) ? (
-                    <EventbriteCheckoutLink
-                        eventId={film.eventbriteEventId}
-                        url={film.eventbriteUrl}
+                {canBook(film) && (
+                    <a
+                        href={film.eventbriteUrl}
                         className="eatm-btn eatm-btn-marquee"
                     >
-                        <Ticket size={18} /> Book on Eventbrite
-                    </EventbriteCheckoutLink>
-                ) : (
-                    film.availability === 'sold_out' && (
-                        <span
-                            className="eatm-btn eatm-btn-marquee"
-                            aria-disabled="true"
-                            style={{ opacity: 0.6, cursor: 'not-allowed' }}
-                        >
-                            <Ticket size={18} /> Sold out
-                        </span>
-                    )
+                        <Ticket size={18} aria-hidden="true" /> Book tickets on
+                        Eventbrite
+                    </a>
                 )}
                 {film.availability === 'few_left' && canBook(film) && (
                     <span style={{ ...eyebrowStyle, fontSize: '1rem' }}>
@@ -104,16 +93,14 @@ function Booking({ film }: { film: Props['film'] }) {
             </div>
             <p
                 style={{
-                    fontSize: '1rem',
-                    color: 'var(--ink-500)',
+                    fontSize:
+                        film.availability === 'sold_out' ? '1.25rem' : '1rem',
+                    fontWeight: film.availability === 'sold_out' ? 700 : 400,
+                    color: 'var(--ink-900)',
                     marginTop: 12,
                 }}
             >
-                {film.availability === 'sold_out'
-                    ? 'This screening is sold out.'
-                    : film.eventbriteUrl
-                      ? 'Book online or pay on the door — card only please.'
-                      : 'Pay on the door — card only please.'}
+                {bookingNote(film)}
             </p>
         </div>
     );

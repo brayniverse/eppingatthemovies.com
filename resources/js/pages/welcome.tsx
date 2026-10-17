@@ -24,13 +24,12 @@ import {
     X,
 } from 'lucide-react';
 import { useState } from 'react';
-import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import NewsletterSignupForm from '@/components/newsletter-signup-form';
 import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
 import SponsorCard from '@/components/sponsor-card';
 import type { Sponsor } from '@/components/sponsor-card';
-import { availabilityLabels, canBook } from '@/lib/screenings';
+import { availabilityLabels, bookingNote, canBook } from '@/lib/screenings';
 import { about, dashboard, faq, visit, whatsOn } from '@/routes';
 import { index as filmsIndex } from '@/routes/films';
 import { show as filmShow } from '@/routes/films';
@@ -230,13 +229,12 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                         </a>
                     ))}
                     {canBook(nextFilm) ? (
-                        <EventbriteCheckoutLink
-                            eventId={nextFilm.eventbriteEventId}
-                            url={nextFilm.eventbriteUrl}
+                        <a
+                            href={nextFilm.eventbriteUrl}
                             className="eatm-btn eatm-btn-marquee"
                         >
                             Book tickets
-                        </EventbriteCheckoutLink>
+                        </a>
                     ) : (
                         <a href="#whatson" className="eatm-btn eatm-btn-marquee">
                             What's on
@@ -249,14 +247,13 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                     style={{ marginLeft: 'auto', gap: 10, alignItems: 'center' }}
                 >
                     {canBook(nextFilm) ? (
-                        <EventbriteCheckoutLink
-                            eventId={nextFilm.eventbriteEventId}
-                            url={nextFilm.eventbriteUrl}
+                        <a
+                            href={nextFilm.eventbriteUrl}
                             className="eatm-btn eatm-btn-marquee eatm-hide-narrow"
                             style={{ padding: '10px 16px', fontSize: '1rem', minHeight: 44 }}
                         >
                             Book tickets
-                        </EventbriteCheckoutLink>
+                        </a>
                     ) : (
                         <a
                             href="#whatson"
@@ -435,30 +432,24 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     <KeyFacts inverse={true} film={film} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 'var(--s-6)' }}>
                         {canBook(film) ? (
-                            <EventbriteCheckoutLink
-                                eventId={film.eventbriteEventId}
-                                url={film.eventbriteUrl}
-                                className="eatm-btn eatm-btn-marquee"
-                                style={{ boxShadow: 'var(--glow-marquee)' }}
-                            >
-                                <Ticket size={18} /> Book on Eventbrite
-                            </EventbriteCheckoutLink>
-                        ) : film.availability === 'sold_out' && !film.cancelled ? (
-                            <span
-                                className="eatm-btn eatm-btn-marquee"
-                                aria-disabled="true"
-                                style={{ opacity: 0.6, cursor: 'not-allowed' }}
-                            >
-                                <Ticket size={18} /> Sold out
-                            </span>
-                        ) : (
                             <a
-                                href="#whatson"
+                                href={film.eventbriteUrl}
                                 className="eatm-btn eatm-btn-marquee"
                                 style={{ boxShadow: 'var(--glow-marquee)' }}
                             >
-                                <Ticket size={18} /> See full programme
+                                <Ticket size={18} aria-hidden="true" /> Book tickets on Eventbrite
                             </a>
+                        ) : (
+                            film.availability !== 'sold_out' &&
+                            !film.cancelled && (
+                                <a
+                                    href="#whatson"
+                                    className="eatm-btn eatm-btn-marquee"
+                                    style={{ boxShadow: 'var(--glow-marquee)' }}
+                                >
+                                    <Ticket size={18} aria-hidden="true" /> See full programme
+                                </a>
+                            )
                         )}
                         {film.availability === 'few_left' && canBook(film) && (
                             <span
@@ -477,14 +468,16 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                             </span>
                         )}
                     </div>
-                    <p style={{ fontSize: '1rem', color: 'var(--cream-100)', marginTop: 14, marginBottom: 0 }}>
-                        {film.cancelled
-                            ? 'This screening has been cancelled.'
-                            : film.availability === 'sold_out'
-                              ? 'This screening is sold out.'
-                              : film.eventbriteUrl
-                              ? 'Book online or pay on the door — card only please.'
-                              : 'Pay on the door — card only please.'}
+                    <p
+                        style={{
+                            fontSize: film.cancelled || film.availability === 'sold_out' ? '1.25rem' : '1rem',
+                            fontWeight: film.cancelled || film.availability === 'sold_out' ? 700 : 400,
+                            color: 'var(--cream-100)',
+                            marginTop: 14,
+                            marginBottom: 0,
+                        }}
+                    >
+                        {bookingNote(film)}
                     </p>
                 </div>
 

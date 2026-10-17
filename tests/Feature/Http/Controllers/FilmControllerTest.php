@@ -92,7 +92,7 @@ describe('show', function () {
 
         $this->get(route('films.show', 'the-general'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('film.doorsTime', '18:45')
+                ->where('film.doorsTime', '6:45pm')
                 ->where('film.priceNote', 'No booking fee')
                 ->where('film.accompaniment', 'Neil Brand'));
     });

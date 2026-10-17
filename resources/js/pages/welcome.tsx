@@ -29,6 +29,7 @@ import {
 import type { FormEvent} from 'react';
 import { useState } from 'react';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
+import { create as volunteerCreate } from '@/routes/volunteer';
 import type { PostSummary } from '@/types';
 
 // ---------- Types ----------
@@ -1029,23 +1030,27 @@ function RoleCard({ role }: { role: VolunteerRole }) {
                     </div>
                 </div>
             </div>
-            <a
-                href={`mailto:volunteer@eppingatthemovies.com?subject=Volunteering: ${encodeURIComponent(role.title)}`}
-                style={{
-                    marginTop: 4,
-                    fontFamily: 'var(--font-ui)',
-                    fontWeight: 600,
-                    fontSize: 14,
-                    color: 'var(--marquee-500)',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    alignSelf: 'flex-start',
-                }}
-            >
-                I'm interested <ArrowRight size={14} color="var(--marquee-500)" />
-            </a>
+            {role.acceptingApplications ? (
+                <Link
+                    href={volunteerCreate({ query: { role: role.id } })}
+                    style={{
+                        marginTop: 4,
+                        fontFamily: 'var(--font-ui)',
+                        fontWeight: 600,
+                        fontSize: 14,
+                        color: 'var(--marquee-500)',
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        alignSelf: 'flex-start',
+                    }}
+                >
+                    I'm interested <ArrowRight size={14} color="var(--marquee-500)" />
+                </Link>
+            ) : (
+                <span style={{ marginTop: 4, fontSize: 14, opacity: 0.7 }}>Not recruiting right now</span>
+            )}
         </article>
     );
 }

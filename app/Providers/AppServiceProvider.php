@@ -8,6 +8,7 @@ use App\Models\Sponsor;
 use App\Models\VolunteerRole;
 use App\Policies\ContentPolicy;
 use App\Policies\RolePolicy;
+use App\Policies\VolunteerRolePolicy;
 use App\Services\TmdbService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -38,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Sponsor::class, ContentPolicy::class);
-        Gate::policy(VolunteerRole::class, ContentPolicy::class);
+        Gate::policy(VolunteerRole::class, VolunteerRolePolicy::class);
 
         Relation::morphMap([
             'screening' => Screening::class,

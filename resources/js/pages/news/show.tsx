@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import NewsLayout from '@/components/news-layout';
+import PublicLayout from '@/components/public-layout';
 import { index } from '@/routes/news';
 import type { PostSummary } from '@/types';
 
@@ -9,7 +9,7 @@ export default function NewsShow({
     post: PostSummary & { content_html: string };
 }) {
     return (
-        <NewsLayout>
+        <PublicLayout>
             <Head title={post.title}>
                 {post.summary && (
                     <meta name="description" content={post.summary} />
@@ -63,6 +63,6 @@ export default function NewsShow({
                     dangerouslySetInnerHTML={{ __html: post.content_html }}
                 />
             </article>
-        </NewsLayout>
+        </PublicLayout>
     );
 }

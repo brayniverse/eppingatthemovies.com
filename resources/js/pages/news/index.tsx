@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import NewsLayout from '@/components/news-layout';
+import PublicLayout from '@/components/public-layout';
 import { show } from '@/routes/news';
 import type { Paginated, PostSummary } from '@/types';
 
@@ -9,7 +9,7 @@ export default function NewsIndex({
     posts: Paginated<PostSummary>;
 }) {
     return (
-        <NewsLayout>
+        <PublicLayout>
             <Head title="News" />
             <h1
                 style={{
@@ -93,6 +93,6 @@ export default function NewsIndex({
                     )}
                 </nav>
             )}
-        </NewsLayout>
+        </PublicLayout>
     );
 }

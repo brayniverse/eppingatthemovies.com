@@ -55,10 +55,11 @@ class VolunteerRoleController extends Controller
     /**
      * Show the form for editing a volunteer role.
      */
-    public function edit(VolunteerRole $volunteerRole): Response
+    public function edit(Request $request, VolunteerRole $volunteerRole): Response
     {
         return Inertia::render('admin/volunteer-roles/edit', [
             ...$this->formOptions(),
+            'canDelete' => $request->user()->can('delete', $volunteerRole),
             'volunteerRole' => [
                 ...$volunteerRole->only(['id', 'title', 'need', 'is_urgent', 'commitment', 'blurb', 'role_id', 'is_visible', 'is_accepting_applications']),
                 'icon' => $volunteerRole->icon->value,

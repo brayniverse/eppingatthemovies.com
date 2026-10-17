@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    'eventbrite' => [
+        'token' => env('EVENTBRITE_TOKEN'),
+        'organization_id' => env('EVENTBRITE_ORGANIZATION_ID'),
+        'organizer_id' => env('EVENTBRITE_ORGANIZER_ID'),
+        'base_url' => 'https://www.eventbriteapi.com/v3',
+    ],
+
     'tmdb' => [
         'token' => env('TMDB_API_KEY'),
         'base_url' => 'https://api.themoviedb.org/3',

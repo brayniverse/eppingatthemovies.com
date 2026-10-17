@@ -1,8 +1,12 @@
 <?php
 
+use App\Enums\EventbriteSyncStatus;
 use App\Enums\PublishingStatus;
+use App\Jobs\SyncEventbriteEvent;
 use App\Models\Screening;
+use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
 
@@ -70,5 +74,53 @@ test('factory defaults adult price to 700 pence and child price to 250 pence', f
 test('missing publishing details lists what a bare draft still needs', function () {
     $screening = Screening::factory()->bareDraft()->create();
 
-    expect($screening->missingPublishingDetails())->toBe(['a date and time', 'a venue', 'an adult price']);
+    expect($screening->missingPublishingDetails())->toBe(['a date and time', 'a venue', 'an adult price', 'a capacity']);
+});
+
+test('changing a synced detail queues an Eventbrite sync', function () {
+    Queue::fake([SyncEventbriteEvent::class]);
+    fakeEventbrite();
+    $screening = Screening::factory()->create();
+
+    $screening->update(['title' => 'Renamed']);
+
+    Queue::assertPushed(SyncEventbriteEvent::class, fn (SyncEventbriteEvent $job) => $job->screening->is($screening));
+    expect($screening->fresh()->eventbrite_sync_status)->toBe(EventbriteSyncStatus::Pending);
+});
+
+test('changes that need no Eventbrite sync queue nothing', function (string $factoryState, array $changes) {
+    Queue::fake([SyncEventbriteEvent::class]);
+    fakeEventbrite();
+    $screening = Screening::factory()->{$factoryState}()->create();
+
+    $screening->update($changes);
+
+    Queue::assertNotPushed(SyncEventbriteEvent::class);
+})->with([
+    'an approved screening\'s poster' => ['visible', ['poster_url' => 'https://example.com/poster.jpg']],
+    'a draft never approved' => ['draft', ['title' => 'Renamed']],
+    'a screening that is over' => ['past', ['title' => 'Renamed']],
+]);
+
+test('no Eventbrite sync is queued without Eventbrite credentials', function () {
+    Queue::fake([SyncEventbriteEvent::class]);
+    $screening = Screening::factory()->create();
+
+    $screening->update(['title' => 'Renamed']);
+
+    Queue::assertNotPushed(SyncEventbriteEvent::class);
+});
+
+test('changing a venue queues syncs for its upcoming linked screenings', function () {
+    Queue::fake([SyncEventbriteEvent::class]);
+    fakeEventbrite();
+    $venue = Venue::factory()->create();
+    $linked = Screening::factory()->for($venue)->onEventbrite()->create();
+    Screening::factory()->for($venue)->onEventbrite('1002')->past()->create();
+    Screening::factory()->for($venue)->create();
+
+    $venue->update(['capacity' => 90]);
+
+    Queue::assertPushedTimes(SyncEventbriteEvent::class, 1);
+    Queue::assertPushed(SyncEventbriteEvent::class, fn (SyncEventbriteEvent $job) => $job->screening->is($linked));
 });

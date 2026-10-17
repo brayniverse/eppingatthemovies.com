@@ -22,6 +22,7 @@ class ScreeningFactory extends Factory
             'venue_id' => Venue::factory(),
             'adult_price' => 700,
             'child_price' => 250,
+            'capacity' => null,
             'visible_after' => null,
             'title' => fake()->catchPhrase(),
             'director' => null,
@@ -34,6 +35,18 @@ class ScreeningFactory extends Factory
             'backdrop_url' => null,
             'eventbrite_url' => null,
         ];
+    }
+
+    /**
+     * A screening already linked to an Eventbrite event with Adult and Child ticket classes.
+     */
+    public function onEventbrite(string $eventId = '1001'): static
+    {
+        return $this->state(fn () => [
+            'eventbrite_event_id' => $eventId,
+            'eventbrite_url' => "https://www.eventbrite.co.uk/e/film-tickets-{$eventId}",
+            'eventbrite_ticket_classes' => ['adult' => '2001', 'child' => '2002'],
+        ]);
     }
 
     public function draft(): static

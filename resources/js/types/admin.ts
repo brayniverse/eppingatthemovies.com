@@ -35,6 +35,7 @@ export type ScreeningFormValues = {
     venue_id: number | null;
     adult_price: string | null;
     child_price: string | null;
+    capacity: number | null;
     visible_after: string | null;
     director: string | null;
     year: number | null;
@@ -44,7 +45,6 @@ export type ScreeningFormValues = {
     cast: string | null;
     poster_url: string | null;
     backdrop_url: string | null;
-    eventbrite_url: string | null;
 };
 
 export type VenueOption = {

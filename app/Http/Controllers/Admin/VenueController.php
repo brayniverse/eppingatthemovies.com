@@ -58,7 +58,7 @@ class VenueController extends Controller
     {
         return Inertia::render('admin/venues/edit', [
             'venue' => [
-                ...$venue->only(['id', 'name', 'address', 'notes']),
+                ...$venue->only(['id', 'name', 'address', 'capacity', 'notes']),
                 'archived' => $venue->trashed(),
             ],
             'canForceDelete' => $request->user()->can('forceDelete', $venue),

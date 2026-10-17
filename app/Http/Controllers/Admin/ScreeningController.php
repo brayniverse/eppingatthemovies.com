@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Eventbrite\DeleteEventbriteEvent;
 use App\Concerns\PresentsPublishingWorkflow;
 use App\Enums\PublishingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ScreeningRequest;
 use App\Models\Screening;
 use App\Models\Venue;
+use App\Services\EventbriteService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -97,8 +99,16 @@ class ScreeningController extends Controller
                 'status' => $screening->status,
                 'status_label' => $screening->status->label(),
                 'is_public' => $screening->isPublic(),
-                'venue' => $screening->venue?->only(['name', 'address']),
+                'venue' => $screening->venue?->only(['name', 'address', 'capacity']),
                 'missing_details' => $screening->missingPublishingDetails(),
+            ],
+            'eventbrite' => [
+                'url' => $screening->eventbrite_url,
+                'sync_status' => $screening->eventbrite_sync_status,
+                'sync_status_label' => $screening->eventbrite_sync_status?->label(),
+                'sync_error' => $screening->eventbrite_sync_error,
+                'synced_at' => $this->displayTime($screening->eventbrite_synced_at),
+                'can_sync' => EventbriteService::isConfigured() && $screening->shouldSyncToEventbrite(),
             ],
             'history' => $this->publishingHistory($screening),
             'transitions' => $this->availableTransitions($user, $screening),
@@ -139,8 +149,10 @@ class ScreeningController extends Controller
     /**
      * Delete a draft screening.
      */
-    public function destroy(Screening $screening): RedirectResponse
+    public function destroy(Screening $screening, DeleteEventbriteEvent $deleteEventbriteEvent): RedirectResponse
     {
+        $deleteEventbriteEvent($screening);
+
         $screening->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Draft screening deleted.')]);
@@ -163,6 +175,7 @@ class ScreeningController extends Controller
             'venue_id' => $screening->venue_id,
             'adult_price' => $this->toPounds($screening->adult_price),
             'child_price' => $this->toPounds($screening->child_price),
+            'capacity' => $screening->capacity,
             'visible_after' => $this->displayTime($screening->visible_after, 'Y-m-d\TH:i'),
             'director' => $screening->director,
             'year' => $screening->year,
@@ -172,7 +185,6 @@ class ScreeningController extends Controller
             'cast' => $screening->cast ? implode(', ', $screening->cast) : null,
             'poster_url' => $screening->poster_url,
             'backdrop_url' => $screening->backdrop_url,
-            'eventbrite_url' => $screening->eventbrite_url,
         ];
     }
 

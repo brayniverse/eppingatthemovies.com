@@ -1,5 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import ScreeningController from '@/actions/App/Http/Controllers/Admin/ScreeningController';
+import ScreeningEventbriteSyncController from '@/actions/App/Http/Controllers/Admin/ScreeningEventbriteSyncController';
 import ScreeningTransitionController from '@/actions/App/Http/Controllers/Admin/ScreeningTransitionController';
 import ConfirmDelete from '@/components/admin/confirm-delete';
 import PublishingHistory from '@/components/admin/publishing-history';
@@ -17,8 +18,21 @@ type ScreeningDetails = ScreeningFormValues & {
     status: PublishingStatus;
     status_label: string;
     is_public: boolean;
-    venue: { name: string; address: string | null } | null;
+    venue: {
+        name: string;
+        address: string | null;
+        capacity: number | null;
+    } | null;
     missing_details: string[];
+};
+
+type EventbriteDetails = {
+    url: string | null;
+    sync_status: 'pending' | 'synced' | 'failed' | null;
+    sync_status_label: string | null;
+    sync_error: string | null;
+    synced_at: string | null;
+    can_sync: boolean;
 };
 
 function formatLocal(value: string | null): string | null {
@@ -45,13 +59,82 @@ function Detail({ label, value }: { label: string; value: string | null }) {
     );
 }
 
+function EventbriteSync({
+    screeningId,
+    eventbrite,
+    canRetry,
+}: {
+    screeningId: number;
+    eventbrite: EventbriteDetails;
+    canRetry: boolean;
+}) {
+    if (!eventbrite.url && !eventbrite.sync_status) {
+        return null;
+    }
+
+    return (
+        <div className="space-y-3 rounded-lg border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-medium">Eventbrite</h3>
+                {eventbrite.url && (
+                    <a
+                        href={eventbrite.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sm underline underline-offset-4"
+                    >
+                        Open event on Eventbrite
+                    </a>
+                )}
+            </div>
+            {eventbrite.sync_status_label && (
+                <p className="text-sm text-muted-foreground">
+                    {eventbrite.sync_status_label}
+                    {eventbrite.sync_status === 'synced' &&
+                        eventbrite.synced_at &&
+                        ` · ${eventbrite.synced_at}`}
+                </p>
+            )}
+            {eventbrite.sync_error && (
+                <p className="text-sm text-red-600 dark:text-red-400">
+                    {eventbrite.sync_error}
+                </p>
+            )}
+            {canRetry &&
+                eventbrite.can_sync &&
+                eventbrite.sync_status !== 'pending' && (
+                    <Form
+                        {...ScreeningEventbriteSyncController.store.form(
+                            screeningId,
+                        )}
+                        options={{ preserveScroll: true }}
+                    >
+                        {({ processing }) => (
+                            <Button
+                                variant="secondary"
+                                size="sm"
+                                disabled={processing}
+                            >
+                                {eventbrite.sync_status === 'failed'
+                                    ? 'Retry sync'
+                                    : 'Sync now'}
+                            </Button>
+                        )}
+                    </Form>
+                )}
+        </div>
+    );
+}
+
 export default function ShowScreening({
     screening,
+    eventbrite,
     history,
     transitions,
     can,
 }: {
     screening: ScreeningDetails;
+    eventbrite: EventbriteDetails;
     history: HistoryEntry[];
     transitions: TransitionOption[];
     can: { update: boolean; delete: boolean };
@@ -150,10 +233,22 @@ export default function ShowScreening({
                         }
                     />
                     <Detail
-                        label="Eventbrite"
-                        value={screening.eventbrite_url}
+                        label="Capacity"
+                        value={
+                            screening.capacity
+                                ? String(screening.capacity)
+                                : screening.venue?.capacity
+                                  ? `${screening.venue.capacity} (venue)`
+                                  : null
+                        }
                     />
                 </dl>
+
+                <EventbriteSync
+                    screeningId={screening.id}
+                    eventbrite={eventbrite}
+                    canRetry={can.update}
+                />
 
                 {screening.synopsis && (
                     <p className="text-sm leading-relaxed">

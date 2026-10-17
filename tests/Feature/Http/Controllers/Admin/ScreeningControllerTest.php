@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\EventbriteSyncStatus;
 use App\Enums\Permission;
 use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use App\Models\Venue;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 describe('index', function () {
@@ -82,6 +84,12 @@ describe('store', function () {
             ->assertSessionHasErrors(['venue_id' => 'Choose an active venue.']);
     });
 
+    it('rejects a child price of zero', function () {
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->post(route('admin.programme.store'), ['title' => 'Paddington', 'child_price' => '0'])
+            ->assertSessionHasErrors(['child_price' => 'Leave the child price blank if there are no child tickets.']);
+    });
+
     it('returns 403 to users who can only view the programme', function () {
         $this->actingAs(userWithPermissions(Permission::ProgrammeView))
             ->post(route('admin.programme.store'), ['title' => 'Paddington'])
@@ -108,6 +116,22 @@ describe('show', function () {
         $this->actingAs(userWithPermissions(Permission::ProgrammeView))
             ->get(route('admin.programme.show', $screening))
             ->assertInertia(fn (Assert $page) => $page->where('history.0.user', 'Deleted user'));
+    });
+
+    it('shows the state of the Eventbrite sync', function () {
+        fakeEventbrite();
+        $screening = Screening::factory()->onEventbrite()->create([
+            'eventbrite_sync_status' => EventbriteSyncStatus::Failed,
+            'eventbrite_sync_error' => 'The venue is invalid.',
+        ]);
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeView))
+            ->get(route('admin.programme.show', $screening))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('eventbrite.url', 'https://www.eventbrite.co.uk/e/film-tickets-1001')
+                ->where('eventbrite.sync_status_label', 'Sync failed')
+                ->where('eventbrite.sync_error', 'The venue is invalid.')
+                ->where('eventbrite.can_sync', true));
     });
 });
 
@@ -140,6 +164,20 @@ describe('update', function () {
             ->assertForbidden();
     });
 
+    it('refuses a capacity below the tickets already sold', function () {
+        fakeEventbrite(['GET events/1001/ticket_classes/' => ['ticket_classes' => [['id' => '2001', 'name' => 'Adult', 'quantity_sold' => 45]]]]);
+        $screening = Screening::factory()->onEventbrite()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammePublish))
+            ->put(route('admin.programme.update', $screening), [
+                ...$screening->only(['title', 'venue_id']),
+                'starts_at' => $screening->starts_at->format('Y-m-d\TH:i'),
+                'adult_price' => '7',
+                'capacity' => '40',
+            ])
+            ->assertSessionHasErrors(['capacity' => "45 tickets have already been sold, so the capacity can't be lower than that."]);
+    });
+
     it('does not change the status', function () {
         $screening = Screening::factory()->draft()->create();
 
@@ -168,5 +206,42 @@ describe('destroy', function () {
         $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
             ->delete(route('admin.programme.destroy', $screening))
             ->assertForbidden();
+    });
+
+    it('deletes the Eventbrite event of a draft with no sales', function () {
+        fakeEventbrite([
+            'GET events/1001/ticket_classes/' => ['ticket_classes' => [['id' => '2001', 'name' => 'Adult', 'quantity_sold' => 0]]],
+            'DELETE events/1001/' => ['deleted' => true],
+        ]);
+        $screening = Screening::factory()->draft()->onEventbrite()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->delete(route('admin.programme.destroy', $screening))
+            ->assertRedirect(route('admin.programme.index'));
+
+        $this->assertSoftDeleted($screening);
+        expect(sentToEventbrite('DELETE', 'events/1001/'))->toHaveCount(1);
+    });
+
+    it('keeps a draft whose Eventbrite event has sales', function () {
+        fakeEventbrite(['GET events/1001/ticket_classes/' => ['ticket_classes' => [['id' => '2001', 'name' => 'Adult', 'quantity_sold' => 2]]]]);
+        $screening = Screening::factory()->draft()->onEventbrite()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->delete(route('admin.programme.destroy', $screening))
+            ->assertSessionHasErrors(['delete' => 'This screening has ticket sales on Eventbrite. Refund them on Eventbrite before deleting it.']);
+
+        $this->assertNotSoftDeleted($screening);
+    });
+
+    it('deletes a draft whose Eventbrite event is already gone', function () {
+        fakeEventbrite(['GET events/1001/ticket_classes/' => Http::response(['error' => 'NOT_FOUND'], 404)]);
+        $screening = Screening::factory()->draft()->onEventbrite()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->delete(route('admin.programme.destroy', $screening))
+            ->assertRedirect(route('admin.programme.index'));
+
+        $this->assertSoftDeleted($screening);
     });
 });

@@ -19,6 +19,7 @@ class VenueRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique(Venue::class)->ignore($this->route('venue'))],
             'address' => ['required', 'string', 'max:1000'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:100000'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

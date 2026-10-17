@@ -3,6 +3,11 @@
 use App\Enums\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Http\Client\ResponseSequence;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission as PermissionModel;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -68,4 +73,44 @@ function roleWithPermissions(Permission ...$permissions): Role
     }
 
     return $role;
+}
+
+/**
+ * Configure Eventbrite credentials and fake its API, answering each "METHOD path" with its
+ * response. Paths are relative to the API root; other hosts are keyed by their full URL.
+ * Any request without a response fails.
+ *
+ * @param  array<string, mixed>  $responses  arrays become JSON responses; sequences answer in turn
+ */
+function fakeEventbrite(array $responses = []): void
+{
+    config(['services.eventbrite.token' => 'test-token', 'services.eventbrite.organization_id' => '42']);
+
+    Http::preventStrayRequests();
+    Http::fake(function (Request $request) use ($responses) {
+        $response = $responses[$request->method().' '.eventbritePath($request)] ?? null;
+
+        return match (true) {
+            is_array($response) => Http::response($response),
+            $response instanceof ResponseSequence => $response($request),
+            default => $response,
+        };
+    });
+}
+
+/**
+ * Get the requests sent to an Eventbrite path with the given method.
+ *
+ * @return Collection<int, Request>
+ */
+function sentToEventbrite(string $method, string $path): Collection
+{
+    return Http::recorded(fn (Request $request) => $request->method() === $method && eventbritePath($request) === $path)
+        ->map(fn (array $exchange) => $exchange[0])
+        ->values();
+}
+
+function eventbritePath(Request $request): string
+{
+    return Str::after(Str::before($request->url(), '?'), 'https://www.eventbriteapi.com/v3/');
 }

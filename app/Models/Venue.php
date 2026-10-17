@@ -9,11 +9,30 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['name', 'address', 'notes'])]
+#[Fillable(['name', 'address', 'capacity', 'notes'])]
 class Venue extends Model
 {
     /** @use HasFactory<VenueFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::updated(function (Venue $venue) {
+            if ($venue->wasChanged(['name', 'address', 'capacity'])) {
+                $venue->screenings()
+                    ->whereNotNull('eventbrite_event_id')
+                    ->where('starts_at', '>', now())
+                    ->each(fn (Screening $screening) => $screening->queueEventbriteSync());
+            }
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'capacity' => 'integer',
+        ];
+    }
 
     /**
      * @return HasMany<Screening, $this>

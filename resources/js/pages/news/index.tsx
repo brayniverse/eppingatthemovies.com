@@ -1,5 +1,6 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import PublicLayout from '@/components/public-layout';
+import Seo from '@/components/seo';
 import { show } from '@/routes/news';
 import type { Paginated, PostSummary } from '@/types';
 
@@ -10,7 +11,10 @@ export default function NewsIndex({
 }) {
     return (
         <PublicLayout>
-            <Head title="News" />
+            <Seo
+                title="News"
+                description="News and announcements from Epping at the Movies, the community cinema at Epping Town Hall."
+            />
             <h1
                 style={{
                     fontFamily: 'var(--font-display)',

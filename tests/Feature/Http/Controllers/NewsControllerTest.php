@@ -41,3 +41,10 @@ it('keeps posts when their author is deleted', function () {
     expect($post->fresh())->not->toBeNull()
         ->and($post->fresh()->user_id)->toBeNull();
 });
+
+it('gives the publication date in a machine-readable format for search engines', function () {
+    Post::factory()->create(['slug' => 'summer-season', 'visible_after' => '2026-06-01 18:30:00']);
+
+    $this->get(route('news.show', 'summer-season'))
+        ->assertInertia(fn (Assert $page) => $page->where('post.published_at', '2026-06-01T18:30:00+00:00'));
+});

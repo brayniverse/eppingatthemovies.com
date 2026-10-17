@@ -1,6 +1,7 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import VolunteerController from '@/actions/App/Http/Controllers/VolunteerController';
 import PublicLayout from '@/components/public-layout';
+import Seo from '@/components/seo';
 
 type Role = {
     id: number;
@@ -52,7 +53,10 @@ export default function Apply({
 }) {
     return (
         <PublicLayout>
-            <Head title="Volunteer with us" />
+            <Seo
+                title="Volunteer with us"
+                description="Help run Epping at the Movies, the community cinema at Epping Town Hall. See the volunteer roles we need and apply online."
+            />
             <div style={{ maxWidth: 720 }}>
                 <h1
                     style={{

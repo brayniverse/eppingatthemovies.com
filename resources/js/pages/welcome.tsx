@@ -2,8 +2,6 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Accessibility,
     ArrowRight,
-    Banknote,
-    Calendar,
     Camera,
     CheckCircle,
     CircleParking,
@@ -29,44 +27,16 @@ import {
 import type { FormEvent} from 'react';
 import { useState } from 'react';
 import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
+import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
+import { availabilityLabels, canBook } from '@/lib/screenings';
 import { dashboard } from '@/routes';
+import { show as filmShow } from '@/routes/films';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
-import type { PostSummary } from '@/types';
+import type { PostSummary, ScreeningData } from '@/types';
 
 // ---------- Types ----------
-
-interface ScreeningData {
-    id: number;
-    title: string | null;
-    director: string | null;
-    year: number | null;
-    runtime: number | null;
-    certificate: string | null;
-    synopsis: string | null;
-    cast: string[];
-    posterUrl: string | null;
-    backdropUrl: string | null;
-    date: string;
-    dateShort: { day: string; num: string; mon: string };
-    time: string;
-    doorsTime: string;
-    adultPrice: string;
-    childPrice: string;
-    location: string | null;
-    address: string | null;
-    eventbriteUrl: string | null;
-    eventbriteEventId: string | null;
-    availability: 'sold_out' | 'few_left' | null;
-    cancelled: boolean;
-}
-
-function canBook(film: ScreeningData | null): film is ScreeningData & { eventbriteUrl: string } {
-    return Boolean(film?.eventbriteUrl) && !film?.cancelled && film?.availability !== 'sold_out';
-}
-
-const availabilityLabels = { sold_out: 'Sold out', few_left: 'Last few tickets' } as const;
 
 interface VolunteerRole {
     id: number;
@@ -126,140 +96,6 @@ function RoleIcon({ name }: { name: string }) {
         default:
             return null;
     }
-}
-
-const FALLBACK_GRADIENT = 'linear-gradient(155deg, #0f0a1a 0%, #2c1832 35%, #4a1838 65%, #8a3a6b 100%)';
-
-function PosterPlaceholder({
-    film,
-    big = false,
-}: {
-    film: { title: string | null; director?: string | null; year?: number | null; certificate?: string | null; posterUrl?: string | null };
-    big?: boolean;
-}) {
-    if (film.posterUrl) {
-        return (
-            <div
-                style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '2 / 3',
-                    borderRadius: 'var(--r-md)',
-                    overflow: 'hidden',
-                    boxShadow: big ? 'var(--shadow-lg)' : 'var(--shadow-md)',
-                }}
-            >
-                <img
-                    src={film.posterUrl}
-                    alt={film.title ?? 'Film poster'}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-            </div>
-        );
-    }
-
-    return (
-        <div
-            style={{
-                position: 'relative',
-                width: '100%',
-                aspectRatio: '2 / 3',
-                borderRadius: 'var(--r-md)',
-                overflow: 'hidden',
-                background: FALLBACK_GRADIENT,
-                boxShadow: big ? 'var(--shadow-lg)' : 'var(--shadow-md)',
-                color: 'var(--cream-50)',
-            }}
-        >
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    inset: 0,
-                    backgroundImage: "url('/images/texture-paper.svg')",
-                    backgroundSize: '200px',
-                    opacity: 0.18,
-                    mixBlendMode: 'overlay',
-                }}
-            />
-            <div
-                style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    padding: '14px 18px',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontFamily: 'var(--font-ui)',
-                    fontSize: 11,
-                    letterSpacing: '0.22em',
-                    textTransform: 'uppercase',
-                    color: 'rgba(255,236,200,.85)',
-                    fontWeight: 600,
-                }}
-            >
-                <span>Epping at the Movies</span>
-                <span>Cert {film.certificate}</span>
-            </div>
-            <div
-                style={{
-                    position: 'absolute',
-                    inset: 'auto 0 0 0',
-                    padding: big ? '40px 28px 28px' : '28px 18px 20px',
-                    background: 'linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0))',
-                }}
-            >
-                <div
-                    style={{
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 700,
-                        fontSize: big ? 'clamp(2.2rem, 5vw, 3.6rem)' : '1.6rem',
-                        lineHeight: 0.95,
-                        letterSpacing: '-0.02em',
-                        color: 'var(--cream-50)',
-                    }}
-                >
-                    {film.title}
-                </div>
-                <div
-                    style={{
-                        fontFamily: 'var(--font-display)',
-                        fontStyle: 'italic',
-                        fontSize: big ? 18 : 14,
-                        fontWeight: 400,
-                        color: 'rgba(253,240,216,.85)',
-                        marginTop: big ? 10 : 4,
-                    }}
-                >
-                    {film.director} · {film.year}
-                </div>
-            </div>
-            <div
-                aria-hidden="true"
-                style={{
-                    position: 'absolute',
-                    top: '38%',
-                    left: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    width: big ? 90 : 60,
-                    height: big ? 90 : 60,
-                    border: '1.5px solid rgba(244,184,82,.45)',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'var(--font-marquee)',
-                    color: 'rgba(244,184,82,.9)',
-                    fontSize: big ? 20 : 14,
-                    letterSpacing: '0.05em',
-                }}
-            >
-                EATM
-            </div>
-        </div>
-    );
 }
 
 function SectionHeader({
@@ -490,58 +326,6 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
 
 // ---------- Hero ----------
 
-function KeyFacts({ inverse, film }: { inverse: boolean; film: ScreeningData }) {
-    const head = inverse ? 'var(--marquee-500)' : 'var(--plum-600)';
-    const items = [
-        { icon: <Calendar size={18} color={head} />, head: film.date, sub: `Doors ${film.doorsTime} · Film ${film.time}` },
-        { icon: <MapPin size={18} color={head} />, head: film.location, sub: film.address?.split('\n').join(', ') },
-        { icon: <Banknote size={18} color={head} />, head: `${film.adultPrice} adults`, sub: 'Card on the door' },
-    ];
-
-    return (
-        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 14 }}>
-            {items.map((item, i) => (
-                <li key={i} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                    <span
-                        style={{
-                            width: 38,
-                            height: 38,
-                            borderRadius: 999,
-                            background: inverse ? 'rgba(244,184,82,.12)' : 'var(--marquee-100)',
-                            display: 'grid',
-                            placeItems: 'center',
-                            flexShrink: 0,
-                        }}
-                    >
-                        {item.icon}
-                    </span>
-                    <div>
-                        <div
-                            style={{
-                                fontFamily: 'var(--font-ui)',
-                                fontWeight: 700,
-                                fontSize: 17,
-                                color: inverse ? 'var(--cream-50)' : 'var(--ink-900)',
-                            }}
-                        >
-                            {item.head}
-                        </div>
-                        <div
-                            style={{
-                                fontFamily: 'var(--font-body)',
-                                fontSize: 15,
-                                color: inverse ? 'rgba(245,236,217,.85)' : 'var(--ink-700)',
-                            }}
-                        >
-                            {item.sub}
-                        </div>
-                    </div>
-                </li>
-            ))}
-        </ul>
-    );
-}
-
 function HeroPoster({ film }: { film: ScreeningData | null }) {
     if (!film) {
         return (
@@ -611,7 +395,9 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                             color: 'var(--cream-50)',
                         }}
                     >
-                        <em style={{ fontWeight: 700 }}>{film.title ?? 'Coming soon'}</em>
+                        <Link href={filmShow(film.slug)} style={{ color: 'inherit', textDecoration: 'none' }}>
+                            <em style={{ fontWeight: 700 }}>{film.title ?? 'Coming soon'}</em>
+                        </Link>
                         {metaParts.length > 0 && (
                             <span
                                 style={{
@@ -701,7 +487,9 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                 </div>
 
                 <div style={{ position: 'relative' }}>
-                    <PosterPlaceholder film={film} big />
+                    <Link href={filmShow(film.slug)} aria-hidden="true" tabIndex={-1} style={{ display: 'block' }}>
+                        <FilmPoster film={film} big />
+                    </Link>
                     <div
                         style={{
                             position: 'absolute',
@@ -735,7 +523,9 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
 
     return (
         <div className="eatm-upcoming-card">
-            <PosterPlaceholder film={film} />
+            <Link href={filmShow(film.slug)} aria-hidden="true" tabIndex={-1} style={{ display: 'block' }}>
+                <FilmPoster film={film} />
+            </Link>
             <div style={{ padding: '20px 22px 24px' }}>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', marginBottom: 6 }}>
                     <span
@@ -774,7 +564,9 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                         color: 'var(--ink-900)',
                     }}
                 >
-                    {film.title ?? 'TBA'}
+                    <Link href={filmShow(film.slug)} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {film.title ?? 'TBA'}
+                    </Link>
                 </div>
                 {metaParts.length > 0 && (
                     <div

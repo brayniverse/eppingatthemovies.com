@@ -18,6 +18,7 @@ type ScreeningDetails = ScreeningFormValues & {
     status: PublishingStatus;
     status_label: string;
     is_public: boolean;
+    public_url: string | null;
     venue: {
         name: string;
         address: string | null;
@@ -185,11 +186,24 @@ export default function ShowScreening({
                             title={screening.title ?? 'Untitled screening'}
                         />
                     </div>
-                    {can.update && (
-                        <Button variant="secondary" asChild>
-                            <Link href={edit(screening.id)}>Edit</Link>
-                        </Button>
-                    )}
+                    <div className="flex gap-2">
+                        {screening.public_url && (
+                            <Button variant="outline" asChild>
+                                <a
+                                    href={screening.public_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    View on site
+                                </a>
+                            </Button>
+                        )}
+                        {can.update && (
+                            <Button variant="secondary" asChild>
+                                <Link href={edit(screening.id)}>Edit</Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {screening.missing_details.length > 0 && (

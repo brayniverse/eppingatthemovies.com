@@ -13,6 +13,7 @@ createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name.startsWith('films/'):
             case name.startsWith('news/'):
             case name.startsWith('volunteer/'):
                 return null;

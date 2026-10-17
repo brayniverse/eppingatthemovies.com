@@ -103,6 +103,7 @@ class ScreeningController extends Controller
                 'status' => $screening->status,
                 'status_label' => $screening->status->label(),
                 'is_public' => $screening->isPublic(),
+                'public_url' => $screening->isPublic() && $screening->slug !== null ? route('films.show', $screening->slug) : null,
                 'venue' => $screening->venue?->only(['name', 'address', 'capacity']),
                 'missing_details' => $screening->missingPublishingDetails(),
             ],

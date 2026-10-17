@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use App\Models\Screening;
 
 it('lists the public pages and published posts', function () {
     Post::factory()->create(['slug' => 'summer-season', 'updated_at' => '2026-06-01 12:00:00']);
@@ -20,3 +21,18 @@ it('leaves out posts that are not published yet', function (string $state) {
 
     $this->get(route('sitemap'))->assertDontSee(route('news.show', 'secret'));
 })->with(['draft', 'inReview', 'scheduled']);
+
+it('lists published screenings, including past and cancelled ones', function () {
+    Screening::factory()->withTitle('Jaws')->past()->create();
+    Screening::factory()->withTitle('Alien')->cancelled()->create();
+
+    $this->get(route('sitemap'))
+        ->assertSee('<loc>'.route('films.show', 'jaws').'</loc>', false)
+        ->assertSee('<loc>'.route('films.show', 'alien').'</loc>', false);
+});
+
+it('leaves out screenings that are not announced yet', function () {
+    Screening::factory()->withTitle('Jaws')->hidden()->create();
+
+    $this->get(route('sitemap'))->assertDontSee(route('films.show', 'jaws'));
+});

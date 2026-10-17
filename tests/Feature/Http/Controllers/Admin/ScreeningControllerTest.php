@@ -109,6 +109,22 @@ describe('show', function () {
                 ->where('transitions', fn ($transitions) => collect($transitions)->pluck('value')->all() === ['approve', 'reject', 'withdraw']));
     });
 
+    it('links to the public page once the screening is public', function () {
+        $screening = Screening::factory()->withTitle('Jaws')->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeView))
+            ->get(route('admin.programme.show', $screening))
+            ->assertInertia(fn (Assert $page) => $page->where('screening.public_url', route('films.show', 'jaws')));
+    });
+
+    it('has no public link while the screening is a draft', function () {
+        $screening = Screening::factory()->draft()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeView))
+            ->get(route('admin.programme.show', $screening))
+            ->assertInertia(fn (Assert $page) => $page->where('screening.public_url', null));
+    });
+
     it('shows deleted users in the history as a deleted user', function () {
         $screening = Screening::factory()->inReview()->create();
         $screening->reviews()->create(['user_id' => null, 'transition' => 'submit', 'from_status' => 'draft', 'to_status' => 'in_review']);

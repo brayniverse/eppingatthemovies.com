@@ -35,6 +35,7 @@ test('homepage shows the next upcoming visible screening as nextFilm', function 
         ->assertInertia(fn ($page) => $page
             ->component('welcome')
             ->where('nextFilm.title', 'Blue Moon')
+            ->where('nextFilm.slug', 'blue-moon')
         );
 });
 

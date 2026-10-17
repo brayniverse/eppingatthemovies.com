@@ -3,6 +3,7 @@ import PublicLayout from '@/components/public-layout';
 import Seo from '@/components/seo';
 import { about } from '@/content/about';
 import { whatsOn } from '@/routes';
+import { create as sponsorCreate } from '@/routes/sponsor';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
 const paragraphStyle = {
@@ -54,6 +55,16 @@ export default function About() {
                     }}
                 >
                     Volunteer with us →
+                </Link>
+                <Link
+                    href={sponsorCreate()}
+                    style={{
+                        color: 'var(--plum-600)',
+                        fontWeight: 600,
+                        textDecoration: 'none',
+                    }}
+                >
+                    Become a sponsor →
                 </Link>
             </p>
         </PublicLayout>

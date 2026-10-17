@@ -114,3 +114,46 @@ function eventbritePath(Request $request): string
 {
     return Str::after(Str::before($request->url(), '?'), 'https://www.eventbriteapi.com/v3/');
 }
+
+/**
+ * Configure Mailchimp credentials and fake its API, answering each "METHOD path" with its
+ * response. Paths are relative to the API root. Any request without a response fails.
+ *
+ * @param  array<string, mixed>  $responses  arrays become JSON responses; sequences answer in turn
+ */
+function fakeMailchimp(array $responses = []): void
+{
+    config([
+        'services.mailchimp.key' => 'test-key-us21',
+        'services.mailchimp.audience_id' => 'audience1',
+        'services.mailchimp.folder_id' => 'folder1',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake(function (Request $request) use ($responses) {
+        $response = $responses[$request->method().' '.mailchimpPath($request)] ?? null;
+
+        return match (true) {
+            is_array($response) => Http::response($response),
+            $response instanceof ResponseSequence => $response($request),
+            default => $response,
+        };
+    });
+}
+
+/**
+ * Get the requests sent to a Mailchimp path with the given method.
+ *
+ * @return Collection<int, Request>
+ */
+function sentToMailchimp(string $method, string $path): Collection
+{
+    return Http::recorded(fn (Request $request) => $request->method() === $method && mailchimpPath($request) === $path)
+        ->map(fn (array $exchange) => $exchange[0])
+        ->values();
+}
+
+function mailchimpPath(Request $request): string
+{
+    return Str::after(Str::before($request->url(), '?'), 'https://us21.api.mailchimp.com/3.0/');
+}

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { about, dashboard, faq, home, visit, whatsOn } from '@/routes';
 import { index as filmsIndex } from '@/routes/films';
 import { index as newsIndex } from '@/routes/news';
+import { index as newsletterIndex } from '@/routes/newsletter';
+import { create as sponsorCreate } from '@/routes/sponsor';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
 const navLinkStyle = {
@@ -18,7 +20,9 @@ const footerLinks = [
     ['Visit', visit()],
     ["Films we've shown", filmsIndex()],
     ['Volunteer', volunteerCreate()],
+    ['Sponsor us', sponsorCreate()],
     ['News', newsIndex()],
+    ['Newsletter', newsletterIndex()],
 ] as const;
 
 /**
@@ -82,6 +86,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         </Link>
                         <Link href={newsIndex()} style={navLinkStyle}>
                             News
+                        </Link>
+                        <Link href={newsletterIndex()} style={navLinkStyle}>
+                            Newsletter
                         </Link>
                         <Link href={visit()} style={navLinkStyle}>
                             Visit

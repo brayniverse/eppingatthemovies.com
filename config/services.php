@@ -43,6 +43,16 @@ return [
         'base_url' => 'https://www.eventbriteapi.com/v3',
     ],
 
+    'mailchimp' => [
+        'key' => env('MAILCHIMP_API_KEY'),
+        'audience_id' => env('MAILCHIMP_AUDIENCE_ID'),
+        'folder_id' => env('MAILCHIMP_FOLDER_ID'),
+    ],
+
+    'marketing' => [
+        'token' => env('MARKETING_API_TOKEN'),
+    ],
+
     'tmdb' => [
         'token' => env('TMDB_API_KEY'),
         'base_url' => 'https://api.themoviedb.org/3',

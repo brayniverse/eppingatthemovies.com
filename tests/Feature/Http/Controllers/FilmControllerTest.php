@@ -82,6 +82,21 @@ describe('show', function () {
                 ->where('upcomingFilms', []));
     });
 
+    it('shows when doors open, the price note and any live accompaniment', function () {
+        Screening::factory()->for($this->venue)->create([
+            'title' => 'The General',
+            'starts_at' => '2027-01-07 19:30:00',
+            'doors_open_minutes_before' => 45,
+            'accompaniment' => 'Neil Brand',
+        ]);
+
+        $this->get(route('films.show', 'the-general'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('film.doorsTime', '18:45')
+                ->where('film.priceNote', 'No booking fee')
+                ->where('film.accompaniment', 'Neil Brand'));
+    });
+
     it('describes the screening as an event search engines can list', function () {
         Screening::factory()->for($this->venue)->onEventbrite()->create([
             'title' => 'Jaws',

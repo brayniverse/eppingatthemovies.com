@@ -16,6 +16,8 @@ enum Permission: string
     case PostsPublish = 'posts.publish';
     case ContentManage = 'content.manage';
     case VolunteersManage = 'volunteers.manage';
+    case SponsorEnquiriesManage = 'sponsor-enquiries.manage';
+    case NewsletterManage = 'newsletter.manage';
 
     /**
      * Get the human-readable description of the permission.
@@ -35,6 +37,8 @@ enum Permission: string
             self::PostsPublish => 'Approve, reject and unpublish news posts',
             self::ContentManage => 'Edit the volunteer roles and sponsors shown on the website',
             self::VolunteersManage => 'Review volunteer applications and manage who is in each volunteer role',
+            self::SponsorEnquiriesManage => 'Review sponsorship enquiries and the contact details in them',
+            self::NewsletterManage => 'Sync newsletter editions from Mailchimp and hide them from the public archive',
         };
     }
 }

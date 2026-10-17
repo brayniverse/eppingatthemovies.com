@@ -15,7 +15,7 @@ it('has no placeholder copy on public pages', function () {
         ...File::allFiles(resource_path('js/pages/films')),
         ...File::allFiles(resource_path('js/pages/news')),
         ...File::allFiles(resource_path('js/pages/volunteer')),
-        ...array_map(fn (string $page) => new SplFileInfo(resource_path("js/pages/{$page}.tsx")), ['welcome', 'whats-on', 'about', 'faq', 'visit']),
+        ...array_map(fn (string $page) => new SplFileInfo(resource_path("js/pages/{$page}.tsx")), ['welcome', 'whats-on', 'about', 'faq', 'visit', 'sponsor']),
         new SplFileInfo(resource_path('js/components/public-layout.tsx')),
         new SplFileInfo(resource_path('js/components/screening-details.tsx')),
     ];

@@ -173,7 +173,7 @@ export function KeyFacts({
         {
             icon: <Banknote size={18} color={head} />,
             head: `${film.adultPrice} adults`,
-            sub: 'Card on the door',
+            sub: `${film.priceNote} · Card on the door`,
         },
     ];
 

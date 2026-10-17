@@ -1,25 +1,31 @@
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, interpolate, useCurrentFrame } from 'remotion';
 import { fade } from '../animation';
 import { beats } from '../beats';
 import { colors, fonts } from '../brand';
-import { screening } from '../screening';
+import { useScreening } from '../screening';
 import { Wordmark } from './Wordmark';
 
 /**
- * The painted portrait from the poster under a plum wash. `top` shifts the image
- * (negative values skip the poster's critic quote) and `gradient` sets the wash.
+ * A still from the film (or else its poster) under a plum wash. `top` shifts the image up
+ * as it pans and `gradient` sets the wash. Nothing shows for a film with neither.
  */
-export const PortraitWash: React.FC<{ top: number; opacity: number; imageWidth?: number; gradient?: string }> = ({
+export const PortraitWash: React.FC<{ top: number; opacity: number; gradient?: string }> = ({
     top,
     opacity,
-    imageWidth = 2000,
     gradient = `linear-gradient(to bottom, ${colors.plum800} 0%, ${colors.plum800}00 14%, ${colors.plum800}66 40%, ${colors.plum800} 68%)`,
 }) => {
+    const screening = useScreening();
+    const image = screening.backdropUrl ?? screening.posterUrl;
+
+    if (!image) {
+        return null;
+    }
+
     return (
         <AbsoluteFill style={{ opacity, overflow: 'hidden' }}>
             <Img
-                src={staticFile(screening.posterImage)}
-                style={{ position: 'absolute', top, left: '50%', width: imageWidth, transform: 'translateX(-50%)' }}
+                src={image}
+                style={{ position: 'absolute', top, left: 0, width: '100%', height: `calc(100% + ${-top + 100}px)`, objectFit: 'cover' }}
             />
             <AbsoluteFill style={{ background: gradient }} />
         </AbsoluteFill>
@@ -36,7 +42,6 @@ export const IntroPortrait: React.FC = () => {
         return null;
     }
 
-    /** Starts below the poster's critic quote so only the painted portrait shows. */
     const pan = interpolate(frame, [0, beats.posterIn + 20], [-290, -410]);
     const out = fade(frame, beats.introOut, beats.posterIn + 20);
 

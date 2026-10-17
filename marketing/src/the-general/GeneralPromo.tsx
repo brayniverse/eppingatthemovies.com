@@ -7,7 +7,7 @@ import { BulbRow } from '../components/BulbRow';
 import { MarqueeButton } from '../components/MarqueeButton';
 import { Wordmark } from '../components/Wordmark';
 import { ctaIn } from './beats';
-import { event } from './event';
+import { useScreening } from '../screening';
 import { ScreenFrame } from './ScreenFrame';
 import { SilentScreen } from './SilentScreen';
 import { Soundtrack } from './Soundtrack';
@@ -68,6 +68,7 @@ export type GeneralPromoProps = { layout: 'reel' | 'feed'; ctaHint: string };
  * with the piano credit beneath and the booking button at the end.
  */
 export const GeneralPromo: React.FC<GeneralPromoProps> = ({ layout, ctaHint }) => {
+    const event = useScreening();
     const frame = useCurrentFrame();
     const { fps, width } = useVideoConfig();
     const l = layouts[layout];

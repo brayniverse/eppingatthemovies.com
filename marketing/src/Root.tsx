@@ -1,13 +1,14 @@
 import './fonts';
 import { Composition, Folder, Still } from 'remotion';
-import { ChristophersFeedVideo } from './ChristophersFeedVideo';
-import { ChristophersPost } from './ChristophersPost';
-import { ChristophersReel } from './ChristophersReel';
 import { EventbriteBanner } from './EventbriteBanner';
 import { PollFeed } from './polls/PollFeed';
 import { PollResults } from './polls/PollResults';
 import { polls } from './polls/polls';
 import { PollStory } from './polls/PollStory';
+import { loadScreening, withScreening } from './screening';
+import { ScreeningFeedVideo } from './ScreeningFeedVideo';
+import { ScreeningPost } from './ScreeningPost';
+import { ScreeningReel } from './ScreeningReel';
 import { ShareImage } from './ShareImage';
 import { durationInFrames as generalDuration } from './the-general/beats';
 import { GeneralBanner } from './the-general/GeneralBanner';
@@ -16,67 +17,115 @@ import { GeneralPromo } from './the-general/GeneralPromo';
 
 const video = { fps: 30, durationInFrames: 450 } as const;
 
+const Reel = withScreening(ScreeningReel);
+const Post = withScreening(ScreeningPost);
+const FeedVideo = withScreening(ScreeningFeedVideo);
+const Banner = withScreening(EventbriteBanner);
+
+const GeneralPromoVideo = withScreening(GeneralPromo);
+const GeneralPostStill = withScreening(GeneralPost);
+const GeneralBannerStill = withScreening(GeneralBanner);
+
+/**
+ * Every screening gets the "Screening" set, fetched from the site by the `screening` prop
+ * (an ID or slug, or empty for the next one). A film with its own treatment registers a set
+ * here with the same five formats and maps its slug to the set's prefix in bespoke.json.
+ */
 export const Root: React.FC = () => {
     return (
         <>
-            <Folder name="TheChristophers">
+            <Folder name="Screening">
                 <Composition
-                    id="InstagramReel"
-                    component={ChristophersReel}
+                    id="Screening-InstagramReel"
+                    component={Reel}
                     width={1080}
                     height={1920}
                     {...video}
-                    defaultProps={{ ctaHint: 'Link in bio' }}
+                    defaultProps={{ screening: '', ctaHint: 'Link in bio' }}
+                    calculateMetadata={loadScreening}
                 />
-                <Still id="InstagramPost" component={ChristophersPost} width={1080} height={1350} />
+                <Still
+                    id="Screening-InstagramPost"
+                    component={Post}
+                    width={1080}
+                    height={1350}
+                    defaultProps={{ screening: '' }}
+                    calculateMetadata={loadScreening}
+                />
                 <Composition
-                    id="FacebookReel"
-                    component={ChristophersReel}
+                    id="Screening-FacebookReel"
+                    component={Reel}
                     width={1080}
                     height={1920}
                     {...video}
-                    defaultProps={{ ctaHint: 'Link in post' }}
+                    defaultProps={{ screening: '', ctaHint: 'Link in post' }}
+                    calculateMetadata={loadScreening}
                 />
                 <Composition
-                    id="FacebookFeed"
-                    component={ChristophersFeedVideo}
+                    id="Screening-FacebookFeed"
+                    component={FeedVideo}
                     width={1080}
                     height={1350}
                     {...video}
-                    defaultProps={{ ctaHint: 'Link in post' }}
+                    defaultProps={{ screening: '', ctaHint: 'Link in post' }}
+                    calculateMetadata={loadScreening}
                 />
-                <Still id="EventbriteBanner" component={EventbriteBanner} width={2160} height={1080} />
+                <Still
+                    id="Screening-EventbriteBanner"
+                    component={Banner}
+                    width={2160}
+                    height={1080}
+                    defaultProps={{ screening: '' }}
+                    calculateMetadata={loadScreening}
+                />
             </Folder>
             <Folder name="TheGeneral">
                 <Composition
                     id="General-InstagramReel"
-                    component={GeneralPromo}
+                    component={GeneralPromoVideo}
                     width={1080}
                     height={1920}
                     fps={30}
                     durationInFrames={generalDuration}
-                    defaultProps={{ layout: 'reel' as const, ctaHint: 'Link in bio' }}
+                    defaultProps={{ screening: 'the-general', layout: 'reel' as const, ctaHint: 'Link in bio' }}
+                    calculateMetadata={loadScreening}
                 />
-                <Still id="General-InstagramPost" component={GeneralPost} width={1080} height={1350} />
+                <Still
+                    id="General-InstagramPost"
+                    component={GeneralPostStill}
+                    width={1080}
+                    height={1350}
+                    defaultProps={{ screening: 'the-general' }}
+                    calculateMetadata={loadScreening}
+                />
                 <Composition
                     id="General-FacebookReel"
-                    component={GeneralPromo}
+                    component={GeneralPromoVideo}
                     width={1080}
                     height={1920}
                     fps={30}
                     durationInFrames={generalDuration}
-                    defaultProps={{ layout: 'reel' as const, ctaHint: 'Link in post' }}
+                    defaultProps={{ screening: 'the-general', layout: 'reel' as const, ctaHint: 'Link in post' }}
+                    calculateMetadata={loadScreening}
                 />
                 <Composition
                     id="General-FacebookFeed"
-                    component={GeneralPromo}
+                    component={GeneralPromoVideo}
                     width={1080}
                     height={1350}
                     fps={30}
                     durationInFrames={generalDuration}
-                    defaultProps={{ layout: 'feed' as const, ctaHint: 'Link in post' }}
+                    defaultProps={{ screening: 'the-general', layout: 'feed' as const, ctaHint: 'Link in post' }}
+                    calculateMetadata={loadScreening}
                 />
-                <Still id="General-EventbriteBanner" component={GeneralBanner} width={2160} height={1080} />
+                <Still
+                    id="General-EventbriteBanner"
+                    component={GeneralBannerStill}
+                    width={2160}
+                    height={1080}
+                    defaultProps={{ screening: 'the-general' }}
+                    calculateMetadata={loadScreening}
+                />
             </Folder>
             <Folder name="Website">
                 <Still id="ShareImage" component={ShareImage} width={1200} height={630} />

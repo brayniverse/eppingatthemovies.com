@@ -4,7 +4,7 @@ import { beats } from './beats';
 import { capsTracking, colors, fonts } from './brand';
 import { FeedLayout, feedPosterSlot } from './components/FeedLayout';
 import { IntroPortrait, IntroTitles } from './components/Intro';
-import { screening } from './screening';
+import { starring, useScreening } from './screening';
 import { Soundtrack } from './Soundtrack';
 
 export type FeedVideoProps = {
@@ -18,7 +18,8 @@ const posterHero = { left: 270, top: 200, width: 540 } as const;
 /**
  * 4:5 feed video. Shares the Reel's beats and soundtrack, and finishes on the feed layout.
  */
-export const ChristophersFeedVideo: React.FC<FeedVideoProps> = ({ ctaHint }) => {
+export const ScreeningFeedVideo: React.FC<FeedVideoProps> = ({ ctaHint }) => {
+    const cast = starring(useScreening());
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
 
@@ -60,7 +61,7 @@ export const ChristophersFeedVideo: React.FC<FeedVideoProps> = ({ ctaHint }) => 
             >
                 <IntroTitles scale={0.8} />
 
-                {frame >= beats.castIn && frame < beats.castOut + 12 && (
+                {cast && frame >= beats.castIn && frame < beats.castOut + 12 && (
                     <div
                         style={{
                             position: 'absolute',
@@ -94,7 +95,7 @@ export const ChristophersFeedVideo: React.FC<FeedVideoProps> = ({ ctaHint }) => 
                                 marginTop: 10,
                             }}
                         >
-                            {screening.cast.join(' & ')}
+                            {cast}
                         </div>
                     </div>
                 )}

@@ -232,6 +232,12 @@ export default function FilmShow({ film, seo, upcomingFilms }: Props) {
                             <strong>Starring</strong> {film.cast.join(', ')}
                         </p>
                     )}
+                    {film.accompaniment && (
+                        <p style={{ fontSize: 16, color: 'var(--ink-700)' }}>
+                            <strong>With live accompaniment by</strong>{' '}
+                            {film.accompaniment}
+                        </p>
+                    )}
                     <div style={{ margin: '32px 0' }}>
                         <KeyFacts inverse={false} film={film} />
                         <Link

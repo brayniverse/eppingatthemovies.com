@@ -15,8 +15,9 @@ describe('index', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/venues/index')
-                ->has('venues', 1)
-                ->where('venues.0.name', 'Town Hall'));
+                ->has('venues', 2)
+                ->where('venues.0.name', 'Epping Hall')
+                ->where('venues.1.name', 'Town Hall'));
     });
 
     it('lists only archived venues when requested', function () {

@@ -152,6 +152,14 @@ export default function ScreeningForm({
                     </div>
                 </div>
                 <Field
+                    name="accompaniment"
+                    label="Live accompaniment"
+                    error={form.errors.accompaniment}
+                    hint="Who plays live with the film, such as a pianist for a silent film. Leave blank if no one does."
+                >
+                    {input('accompaniment')}
+                </Field>
+                <Field
                     name="synopsis"
                     label="Synopsis"
                     error={form.errors.synopsis}
@@ -248,6 +256,29 @@ export default function ScreeningForm({
                             step: '0.01',
                             min: '0.01',
                         })}
+                    </Field>
+                </div>
+                <div className="grid gap-6 sm:grid-cols-2">
+                    <Field
+                        name="doors_open_minutes_before"
+                        label="Doors open (minutes before)"
+                        error={form.errors.doors_open_minutes_before}
+                        hint="Leave blank for 30 minutes."
+                    >
+                        {input('doors_open_minutes_before', {
+                            type: 'number',
+                            inputMode: 'numeric',
+                            min: '0',
+                            max: '240',
+                        })}
+                    </Field>
+                    <Field
+                        name="price_note"
+                        label="Price note"
+                        error={form.errors.price_note}
+                        hint="Shown beside the price. Leave blank for “No booking fee”."
+                    >
+                        {input('price_note', { maxLength: 100 })}
                     </Field>
                 </div>
                 <Field

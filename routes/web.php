@@ -9,8 +9,10 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventbriteWebhookController;
 use App\Http\Controllers\FilmController;
 use App\Http\Controllers\NewsController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SponsorController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -27,8 +29,13 @@ Route::inertia('faq', 'faq')->name('faq');
 Route::inertia('visit', 'visit')->name('visit');
 Route::get('news', [NewsController::class, 'index'])->name('news.index');
 Route::get('news/{slug}', [NewsController::class, 'show'])->name('news.show');
+Route::get('newsletter', [NewsletterController::class, 'index'])->name('newsletter.index');
+Route::post('newsletter', [NewsletterController::class, 'store'])->name('newsletter.store')->middleware('throttle:5,10');
+Route::get('newsletter/{slug}', [NewsletterController::class, 'show'])->name('newsletter.show');
 Route::get('volunteer', [VolunteerController::class, 'create'])->name('volunteer.create');
 Route::post('volunteer', [VolunteerController::class, 'store'])->name('volunteer.store')->middleware('throttle:5,10');
+Route::get('sponsor', [SponsorController::class, 'create'])->name('sponsor.create');
+Route::post('sponsor', [SponsorController::class, 'store'])->name('sponsor.store')->middleware('throttle:5,10');
 
 Route::post('webhooks/eventbrite/{secret}', EventbriteWebhookController::class)
     ->name('webhooks.eventbrite')

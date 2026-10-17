@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\NewsletterEdition;
 use App\Models\Post;
 use App\Models\Screening;
 
@@ -14,6 +15,7 @@ it('lists the public pages and published posts', function () {
         ->assertSee('<loc>'.route('films.index').'</loc>', false)
         ->assertSee('<loc>'.route('news.index').'</loc>', false)
         ->assertSee('<loc>'.route('volunteer.create').'</loc>', false)
+        ->assertSee('<loc>'.route('sponsor.create').'</loc>', false)
         ->assertSee('<loc>'.route('visit').'</loc>', false)
         ->assertSee('<loc>'.route('faq').'</loc>', false)
         ->assertSee('<loc>'.route('about').'</loc>', false)
@@ -40,4 +42,14 @@ it('leaves out screenings that are not announced yet', function () {
     Screening::factory()->withTitle('Jaws')->hidden()->create();
 
     $this->get(route('sitemap'))->assertDontSee(route('films.show', 'jaws'));
+});
+
+it('lists the newsletter archive and its visible editions', function () {
+    NewsletterEdition::factory()->create(['slug' => 'october']);
+    NewsletterEdition::factory()->hidden()->create(['slug' => 'withdrawn']);
+
+    $this->get(route('sitemap'))
+        ->assertSee('<loc>'.route('newsletter.index').'</loc>', false)
+        ->assertSee('<loc>'.route('newsletter.show', 'october').'</loc>', false)
+        ->assertDontSee(route('newsletter.show', 'withdrawn'));
 });

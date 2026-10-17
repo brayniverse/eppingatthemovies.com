@@ -33,6 +33,7 @@ class ScreeningRequest extends FormRequest
             'tmdb_id' => ['nullable', 'integer'],
             'imdb_id' => ['nullable', 'string', 'max:20'],
             'starts_at' => [$requiredOnceSubmitted, 'nullable', 'date'],
+            'doors_open_minutes_before' => ['nullable', 'integer', 'min:0', 'max:240'],
             'venue_id' => [
                 $requiredOnceSubmitted,
                 'nullable',
@@ -42,6 +43,7 @@ class ScreeningRequest extends FormRequest
             ],
             'adult_price' => [$requiredOnceSubmitted, 'nullable', 'decimal:0,2', 'min:0', 'max:1000'],
             'child_price' => ['nullable', 'decimal:0,2', 'min:0.01', 'max:1000'],
+            'price_note' => ['nullable', 'string', 'max:100'],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'visible_after' => ['nullable', 'date'],
             'director' => ['nullable', 'string', 'max:255'],
@@ -50,6 +52,7 @@ class ScreeningRequest extends FormRequest
             'certificate' => ['nullable', 'string', 'max:10'],
             'synopsis' => ['nullable', 'string', 'max:5000'],
             'cast' => ['nullable', 'string', 'max:1000'],
+            'accompaniment' => ['nullable', 'string', 'max:255'],
             'poster_url' => ['nullable', 'url', 'max:500'],
             'backdrop_url' => ['nullable', 'url', 'max:500'],
         ];
@@ -106,7 +109,8 @@ class ScreeningRequest extends FormRequest
 
     /**
      * Get the validated data as screening attributes: times converted from the display
-     * timezone to UTC, prices from pounds to pence, and cast split into a list.
+     * timezone to UTC, prices from pounds to pence, cast split into a list, and doors
+     * opening 30 minutes before the film unless given.
      *
      * @return array<string, mixed>
      */
@@ -117,6 +121,7 @@ class ScreeningRequest extends FormRequest
         return [
             ...$validated,
             'starts_at' => $this->toUtc($validated['starts_at'] ?? null),
+            'doors_open_minutes_before' => $validated['doors_open_minutes_before'] ?? 30,
             'visible_after' => $this->toUtc($validated['visible_after'] ?? null),
             'adult_price' => $this->toPence($validated['adult_price'] ?? null),
             'child_price' => $this->toPence($validated['child_price'] ?? null),

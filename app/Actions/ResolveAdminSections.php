@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Models\Post;
 use App\Models\Screening;
 use App\Models\User;
 use App\Models\Venue;
@@ -18,6 +19,7 @@ class ResolveAdminSections
     {
         $sections = [
             ['key' => 'programme', 'title' => 'Programme', 'href' => route('admin.programme.index', absolute: false), 'visible' => $user->can('viewAny', Screening::class)],
+            ['key' => 'news', 'title' => 'News', 'href' => route('admin.news.index', absolute: false), 'visible' => $user->can('viewAny', Post::class)],
             ['key' => 'users', 'title' => 'Users', 'href' => route('admin.users.index', absolute: false), 'visible' => $user->can('viewAny', User::class)],
             ['key' => 'venues', 'title' => 'Venues', 'href' => route('admin.venues.index', absolute: false), 'visible' => $user->can('viewAny', Venue::class)],
             ['key' => 'roles', 'title' => 'Roles', 'href' => route('admin.roles.index', absolute: false), 'visible' => $user->can('viewAny', Role::class)],

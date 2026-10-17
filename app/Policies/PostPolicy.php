@@ -6,61 +6,18 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-class PostPolicy
+class PostPolicy extends PublishablePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    protected function permissions(): array
     {
-        return true;
+        return Post::publishingPermissions();
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can preview rendered Markdown while writing.
      */
-    public function view(User $user, Post $post): bool
+    public function preview(User $user): Response
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
-    {
-        return true;
-    }
-
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Post $post): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Post $post): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Post $post): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Post $post): bool
-    {
-        return false;
+        return $this->allowIfHolds($user, $this->permissions()['edit'], $this->permissions()['publish']);
     }
 }

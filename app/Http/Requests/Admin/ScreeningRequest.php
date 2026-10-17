@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use App\Models\Venue;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -23,7 +23,7 @@ class ScreeningRequest extends FormRequest
     public function rules(): array
     {
         $screening = $this->route('screening');
-        $requiredOnceSubmitted = Rule::requiredIf(fn () => $screening instanceof Screening && $screening->status !== ScreeningStatus::Draft);
+        $requiredOnceSubmitted = Rule::requiredIf(fn () => $screening instanceof Screening && $screening->status !== PublishingStatus::Draft);
 
         return [
             'title' => ['required', 'string', 'max:255'],

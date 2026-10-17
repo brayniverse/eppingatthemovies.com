@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\TransitionScreening;
-use App\Enums\ScreeningTransition;
+use App\Actions\TransitionPublishable;
+use App\Enums\PublishingTransition;
 use App\Http\Controllers\Controller;
 use App\Models\Screening;
 use Illuminate\Http\RedirectResponse;
@@ -15,11 +15,11 @@ class ScreeningTransitionController extends Controller
     /**
      * Move a screening to another status.
      */
-    public function store(Request $request, Screening $screening, ScreeningTransition $transition, TransitionScreening $transitionScreening): RedirectResponse
+    public function store(Request $request, Screening $screening, PublishingTransition $transition, TransitionPublishable $transitionPublishable): RedirectResponse
     {
         $validated = $request->validate(['comment' => ['nullable', 'string', 'max:2000']]);
 
-        $transitionScreening($screening, $transition, $request->user(), $validated['comment'] ?? null);
+        $transitionPublishable($screening, $transition, $request->user(), $validated['comment'] ?? null);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Screening is now :status.', ['status' => strtolower($transition->to()->label())])]);
 

@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\InvitationController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
+Route::get('news', [NewsController::class, 'index'])->name('news.index');
+Route::get('news/{slug}', [NewsController::class, 'show'])->name('news.show');
 
 Route::middleware(['guest', 'signed'])->group(function () {
     Route::get('invitation/{user}', [InvitationController::class, 'show'])->name('invitation.show');

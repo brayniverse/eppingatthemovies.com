@@ -11,6 +11,9 @@ enum Permission: string
     case UsersManage = 'users.manage';
     case RolesManage = 'roles.manage';
     case VenuesManage = 'venues.manage';
+    case PostsView = 'posts.view';
+    case PostsEdit = 'posts.edit';
+    case PostsPublish = 'posts.publish';
 
     /**
      * Get the human-readable description of the permission.
@@ -25,6 +28,9 @@ enum Permission: string
             self::UsersManage => 'Create, edit and delete users, and assign roles',
             self::RolesManage => 'Create, edit and delete roles',
             self::VenuesManage => 'Create, edit and archive venues',
+            self::PostsView => 'View news posts, including drafts',
+            self::PostsEdit => 'Create, edit and submit draft news posts',
+            self::PostsPublish => 'Approve, reject and unpublish news posts',
         };
     }
 }

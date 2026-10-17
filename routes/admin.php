@@ -2,12 +2,15 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\FilmLookupController;
+use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\PostTransitionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ScreeningController;
 use App\Http\Controllers\Admin\ScreeningTransitionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\Admin\VenueController;
+use App\Models\Post;
 use App\Models\Screening;
 use App\Models\User;
 use App\Models\Venue;
@@ -27,6 +30,16 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::put('programme/{screening}', [ScreeningController::class, 'update'])->name('programme.update')->can('update', 'screening');
     Route::delete('programme/{screening}', [ScreeningController::class, 'destroy'])->name('programme.destroy')->can('delete', 'screening');
     Route::post('programme/{screening}/transitions/{transition}', [ScreeningTransitionController::class, 'store'])->name('programme.transitions.store')->can('transition', ['screening', 'transition']);
+
+    Route::get('news', [PostController::class, 'index'])->name('news.index')->can('viewAny', Post::class);
+    Route::get('news/create', [PostController::class, 'create'])->name('news.create')->can('create', Post::class);
+    Route::post('news', [PostController::class, 'store'])->name('news.store')->can('create', Post::class);
+    Route::post('news/preview', [PostController::class, 'preview'])->name('news.preview')->can('preview', Post::class);
+    Route::get('news/{post}', [PostController::class, 'show'])->name('news.show')->can('view', 'post');
+    Route::get('news/{post}/edit', [PostController::class, 'edit'])->name('news.edit')->can('update', 'post');
+    Route::put('news/{post}', [PostController::class, 'update'])->name('news.update')->can('update', 'post');
+    Route::delete('news/{post}', [PostController::class, 'destroy'])->name('news.destroy')->can('delete', 'post');
+    Route::post('news/{post}/transitions/{transition}', [PostTransitionController::class, 'store'])->name('news.transitions.store')->can('transition', ['post', 'transition']);
 
     Route::get('users', [UserController::class, 'index'])->name('users.index')->can('viewAny', User::class);
     Route::get('users/create', [UserController::class, 'create'])->name('users.create')->can('create', User::class);

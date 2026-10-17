@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ScreeningStatus;
-use App\Enums\ScreeningTransition;
+use App\Concerns\PresentsPublishingWorkflow;
+use App\Enums\PublishingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ScreeningRequest;
 use App\Models\Screening;
-use App\Models\ScreeningReview;
 use App\Models\Venue;
-use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,13 +16,15 @@ use Inertia\Response;
 
 class ScreeningController extends Controller
 {
+    use PresentsPublishingWorkflow;
+
     /**
      * List the programme, filtered by status and by upcoming or past.
      */
     public function index(Request $request): Response
     {
         $filters = $request->validate([
-            'status' => ['nullable', Rule::enum(ScreeningStatus::class)],
+            'status' => ['nullable', Rule::enum(PublishingStatus::class)],
             'when' => ['nullable', Rule::in(['upcoming', 'past', 'all'])],
         ]);
 
@@ -55,7 +55,7 @@ class ScreeningController extends Controller
         return Inertia::render('admin/programme/index', [
             'screenings' => $screenings,
             'filters' => ['status' => $status, 'when' => $when],
-            'statuses' => collect(ScreeningStatus::cases())->map(fn (ScreeningStatus $status) => ['value' => $status->value, 'label' => $status->label()]),
+            'statuses' => collect(PublishingStatus::cases())->map(fn (PublishingStatus $status) => ['value' => $status->value, 'label' => $status->label()]),
             'canCreate' => $request->user()->can('create', Screening::class),
         ]);
     }
@@ -87,7 +87,7 @@ class ScreeningController extends Controller
      */
     public function show(Request $request, Screening $screening): Response
     {
-        $screening->load(['venue', 'reviews.user:id,name']);
+        $screening->load('venue');
         $user = $request->user();
 
         return Inertia::render('admin/programme/show', [
@@ -96,26 +96,12 @@ class ScreeningController extends Controller
                 'id' => $screening->id,
                 'status' => $screening->status,
                 'status_label' => $screening->status->label(),
-                'is_public' => $screening->status->isPublic()
-                    && ($screening->visible_after === null || $screening->visible_after->isPast()),
+                'is_public' => $screening->isPublic(),
                 'venue' => $screening->venue?->only(['name', 'address']),
                 'missing_details' => $screening->missingPublishingDetails(),
             ],
-            'history' => $screening->reviews->map(fn (ScreeningReview $review) => [
-                'id' => $review->id,
-                'user' => $review->user?->name ?? 'Deleted user',
-                'description' => $review->transition->pastTense(),
-                'comment' => $review->comment,
-                'created_at' => $this->displayTime($review->created_at, 'j M Y, H:i'),
-            ]),
-            'transitions' => collect(ScreeningTransition::cases())
-                ->filter(fn (ScreeningTransition $transition) => $user->can('transition', [$screening, $transition]))
-                ->map(fn (ScreeningTransition $transition) => [
-                    'value' => $transition->value,
-                    'label' => $transition->label(),
-                    'requires_comment' => $transition->requiresComment(),
-                ])
-                ->values(),
+            'history' => $this->publishingHistory($screening),
+            'transitions' => $this->availableTransitions($user, $screening),
             'can' => [
                 'update' => $user->can('update', $screening),
                 'delete' => $user->can('delete', $screening),
@@ -205,11 +191,6 @@ class ScreeningController extends Controller
             ->get(['id', 'name'])
             ->map(fn (Venue $venue) => ['id' => $venue->id, 'name' => $venue->name])
             ->all();
-    }
-
-    private function displayTime(?CarbonInterface $time, string $format = 'D j M Y, H:i'): ?string
-    {
-        return $time?->setTimezone(config('app.display_timezone'))->format($format);
     }
 
     private function toPounds(?int $pence): ?string

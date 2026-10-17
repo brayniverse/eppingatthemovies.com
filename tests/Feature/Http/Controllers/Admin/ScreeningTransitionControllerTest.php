@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\Permission;
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use Illuminate\Support\Facades\Notification;
 
@@ -13,7 +13,7 @@ it('applies the transition and returns to the screening', function () {
         ->post(route('admin.programme.transitions.store', [$screening, 'approve']))
         ->assertRedirect(route('admin.programme.show', $screening));
 
-    expect($screening->fresh()->status)->toBe(ScreeningStatus::Approved);
+    expect($screening->fresh()->status)->toBe(PublishingStatus::Approved);
 });
 
 it('shows missing details as an error', function () {

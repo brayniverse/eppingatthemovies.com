@@ -5,7 +5,7 @@ import Heading from '@/components/heading';
 import { index } from '@/routes/admin/programme';
 import type {
     ScreeningFormValues,
-    ScreeningStatus,
+    PublishingStatus,
     VenueOption,
 } from '@/types';
 
@@ -13,7 +13,7 @@ export default function EditScreening({
     screening,
     venues,
 }: {
-    screening: ScreeningFormValues & { id: number; status: ScreeningStatus };
+    screening: ScreeningFormValues & { id: number; status: PublishingStatus };
     venues: VenueOption[];
 }) {
     return (

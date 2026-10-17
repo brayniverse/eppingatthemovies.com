@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\ScreeningStatus;
+use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -19,15 +19,15 @@ test('visible scope includes screenings with a past visible_after', function () 
     expect(Screening::visible()->count())->toBe(1);
 });
 
-test('visible scope only includes approved and cancelled screenings', function (ScreeningStatus $status, bool $visible) {
+test('visible scope only includes approved and cancelled screenings', function (PublishingStatus $status, bool $visible) {
     Screening::factory()->create(['status' => $status, 'visible_after' => null]);
 
     expect(Screening::visible()->exists())->toBe($visible);
 })->with([
-    'draft' => [ScreeningStatus::Draft, false],
-    'in review' => [ScreeningStatus::InReview, false],
-    'approved' => [ScreeningStatus::Approved, true],
-    'cancelled' => [ScreeningStatus::Cancelled, true],
+    'draft' => [PublishingStatus::Draft, false],
+    'in review' => [PublishingStatus::InReview, false],
+    'approved' => [PublishingStatus::Approved, true],
+    'cancelled' => [PublishingStatus::Cancelled, true],
 ]);
 
 test('visible scope includes screenings with no visible_after', function () {

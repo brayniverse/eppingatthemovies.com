@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum ScreeningTransition: string
+enum PublishingTransition: string
 {
     case Submit = 'submit';
     case Approve = 'approve';
@@ -15,60 +15,61 @@ enum ScreeningTransition: string
     /**
      * Get the statuses this transition can be applied from.
      *
-     * @return list<ScreeningStatus>
+     * @return list<PublishingStatus>
      */
     public function fromStatuses(): array
     {
         return match ($this) {
-            self::Submit => [ScreeningStatus::Draft],
-            self::Approve => [ScreeningStatus::Draft, ScreeningStatus::InReview],
-            self::Reject, self::Withdraw => [ScreeningStatus::InReview],
-            self::Unpublish, self::Cancel => [ScreeningStatus::Approved],
-            self::Reinstate => [ScreeningStatus::Cancelled],
+            self::Submit => [PublishingStatus::Draft],
+            self::Approve => [PublishingStatus::Draft, PublishingStatus::InReview],
+            self::Reject, self::Withdraw => [PublishingStatus::InReview],
+            self::Unpublish, self::Cancel => [PublishingStatus::Approved],
+            self::Reinstate => [PublishingStatus::Cancelled],
         };
     }
 
     /**
      * Get the status the screening moves to.
      */
-    public function to(): ScreeningStatus
+    public function to(): PublishingStatus
     {
         return match ($this) {
-            self::Submit => ScreeningStatus::InReview,
-            self::Approve, self::Reinstate => ScreeningStatus::Approved,
-            self::Reject, self::Withdraw, self::Unpublish => ScreeningStatus::Draft,
-            self::Cancel => ScreeningStatus::Cancelled,
+            self::Submit => PublishingStatus::InReview,
+            self::Approve, self::Reinstate => PublishingStatus::Approved,
+            self::Reject, self::Withdraw, self::Unpublish => PublishingStatus::Draft,
+            self::Cancel => PublishingStatus::Cancelled,
         };
     }
 
     /**
      * Get the permissions that allow a user to apply this transition; any one of them is enough.
      *
+     * @param  array{view: Permission, edit: Permission, publish: Permission}  $permissions  the publishable type's permissions
      * @return list<Permission>
      */
-    public function permissions(): array
+    public function permissions(array $permissions): array
     {
         return match ($this) {
-            self::Submit => [Permission::ProgrammeEdit],
-            self::Withdraw => [Permission::ProgrammeEdit, Permission::ProgrammePublish],
-            default => [Permission::ProgrammePublish],
+            self::Submit => [$permissions['edit']],
+            self::Withdraw => [$permissions['edit'], $permissions['publish']],
+            default => [$permissions['publish']],
         };
     }
 
     /**
      * Determine whether the transition can be applied to a screening in the given status.
      */
-    public function canApplyTo(ScreeningStatus $status): bool
+    public function canApplyTo(PublishingStatus $status): bool
     {
         return in_array($status, $this->fromStatuses(), true);
     }
 
     /**
-     * Determine whether the screening must have all its required details before this transition.
+     * Determine whether the item must have all its required details before this transition.
      */
-    public function requiresCompleteScreening(): bool
+    public function requiresCompleteDetails(): bool
     {
-        return $this->to() !== ScreeningStatus::Draft;
+        return $this->to() !== PublishingStatus::Draft;
     }
 
     /**

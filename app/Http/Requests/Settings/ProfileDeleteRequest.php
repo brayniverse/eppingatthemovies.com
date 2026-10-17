@@ -11,14 +11,14 @@ class ProfileDeleteRequest extends FormRequest
     use PasswordValidationRules;
 
     /**
-     * Get the validation rules that apply to the request.
+     * Get the validation rules that apply to the request. Users without a password are not asked for one.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'password' => $this->currentPasswordRules(),
+            'password' => $this->user()->hasPassword() ? $this->currentPasswordRules() : ['exclude'],
         ];
     }
 }

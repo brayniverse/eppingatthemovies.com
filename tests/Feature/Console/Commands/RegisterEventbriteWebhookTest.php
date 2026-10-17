@@ -10,7 +10,7 @@ it('registers a webhook for the actions that change sales', function () {
 
     expect(sentToEventbrite('POST', 'organizations/42/webhooks/')->sole()->data())->toBe([
         'endpoint_url' => route('webhooks.eventbrite', 'hook-secret'),
-        'actions' => 'order.placed,order.refunded,attendee.updated',
+        'actions' => 'order.placed,order.updated,order.refunded,attendee.updated',
     ]);
 });
 

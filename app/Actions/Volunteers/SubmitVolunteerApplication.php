@@ -12,6 +12,7 @@ use App\Notifications\VolunteerApplicationReceived;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 
 class SubmitVolunteerApplication
 {
@@ -27,7 +28,7 @@ class SubmitVolunteerApplication
      */
     public function __invoke(array $details, ?User $signedInUser): Collection
     {
-        $user = $signedInUser ?? User::firstWhere('email', $details['email']);
+        $user = $signedInUser ?? User::firstWhere('email', Str::lower($details['email']));
         $volunteerRoles = VolunteerRole::whereKey($details['roles'])
             ->when($user, fn ($query) => $query
                 ->whereDoesntHave('members', fn ($query) => $query->whereKey($user->id))

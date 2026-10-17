@@ -1,11 +1,9 @@
 <?php
 
+use App\Models\SignInSuppression;
 use App\Models\User;
-use Laravel\Fortify\Features;
-
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::registration());
-});
+use App\Notifications\SignInLink;
+use Illuminate\Support\Facades\Notification;
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
@@ -13,30 +11,35 @@ test('registration screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('new users can register', function () {
+test('new users are emailed a sign-in link instead of choosing a password', function () {
+    Notification::fake();
+    SignInSuppression::suppress('test@example.com');
+
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
+        'email' => 'Test@Example.com',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('login.check-email'));
+    $this->assertGuest();
+
+    $user = User::firstWhere('email', 'test@example.com');
+    expect($user->password)->toBeNull()
+        ->and($user->hasVerifiedEmail())->toBeFalse()
+        ->and(SignInSuppression::isSuppressed('test@example.com'))->toBeFalse();
+    Notification::assertSentTo($user, SignInLink::class);
 });
 
-test('registering with an existing email directs the user to reset their password', function () {
+test('registering with an existing email directs the user to sign in', function () {
     $user = User::factory()->withoutPassword()->create();
 
     $response = $this->post(route('register.store'), [
         'name' => 'Test User',
         'email' => $user->email,
-        'password' => 'password',
-        'password_confirmation' => 'password',
     ]);
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'An account with this email already exists. Reset your password to sign in.',
+        'email' => 'An account with this email already exists. Sign in instead.',
     ]);
 });

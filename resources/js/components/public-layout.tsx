@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { home } from '@/routes';
+import { dashboard, home } from '@/routes';
 import { index as newsIndex } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
@@ -66,6 +66,9 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                         </Link>
                         <Link href={volunteerCreate()} style={navLinkStyle}>
                             Volunteer
+                        </Link>
+                        <Link href={dashboard()} style={navLinkStyle}>
+                            My bookings
                         </Link>
                     </nav>
                 </div>

@@ -28,7 +28,7 @@ export default function NewsletterIndex({
             </h1>
             <p
                 style={{
-                    fontSize: 19,
+                    fontSize: '1.1875rem',
                     lineHeight: 1.6,
                     color: 'var(--ink-700)',
                     maxWidth: '62ch',
@@ -53,7 +53,7 @@ export default function NewsletterIndex({
                         >
                             <div
                                 style={{
-                                    fontSize: 14,
+                                    fontSize: '1rem',
                                     color: 'var(--plum-600)',
                                     fontWeight: 600,
                                 }}
@@ -64,7 +64,7 @@ export default function NewsletterIndex({
                                 style={{
                                     fontFamily: 'var(--font-display)',
                                     fontWeight: 700,
-                                    fontSize: 24,
+                                    fontSize: '1.5rem',
                                     margin: 0,
                                 }}
                             >

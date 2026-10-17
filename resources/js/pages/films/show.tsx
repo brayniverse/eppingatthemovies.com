@@ -27,10 +27,8 @@ type Props = {
 
 const eyebrowStyle = {
     fontFamily: 'var(--font-ui)',
-    fontSize: 13,
+    fontSize: '1rem',
     fontWeight: 700,
-    letterSpacing: '0.16em',
-    textTransform: 'uppercase',
     color: 'var(--plum-600)',
 } as const;
 
@@ -55,7 +53,7 @@ function eyebrow(film: Props['film']): string {
 function Booking({ film }: { film: Props['film'] }) {
     if (film.cancelled) {
         return (
-            <p style={{ fontSize: 17, fontWeight: 600 }}>
+            <p style={{ fontSize: '1.125rem', fontWeight: 600 }}>
                 This screening has been cancelled.
             </p>
         );
@@ -63,7 +61,7 @@ function Booking({ film }: { film: Props['film'] }) {
 
     if (film.isPast) {
         return (
-            <p style={{ fontSize: 17, color: 'var(--ink-700)' }}>
+            <p style={{ fontSize: '1.125rem', color: 'var(--ink-700)' }}>
                 We showed this film on {film.dateWithYear}.
             </p>
         );
@@ -99,12 +97,18 @@ function Booking({ film }: { film: Props['film'] }) {
                     )
                 )}
                 {film.availability === 'few_left' && canBook(film) && (
-                    <span style={{ ...eyebrowStyle, fontSize: 12 }}>
+                    <span style={{ ...eyebrowStyle, fontSize: '1rem' }}>
                         {availabilityLabels.few_left}
                     </span>
                 )}
             </div>
-            <p style={{ fontSize: 14, color: 'var(--ink-500)', marginTop: 12 }}>
+            <p
+                style={{
+                    fontSize: '1rem',
+                    color: 'var(--ink-500)',
+                    marginTop: 12,
+                }}
+            >
                 {film.availability === 'sold_out'
                     ? 'This screening is sold out.'
                     : film.eventbriteUrl
@@ -139,7 +143,7 @@ function UpcomingFilms({ films }: { films: ScreeningData[] }) {
                     ))}
                 </FilmGrid>
             ) : (
-                <p style={{ fontSize: 17, color: 'var(--ink-700)' }}>
+                <p style={{ fontSize: '1.125rem', color: 'var(--ink-700)' }}>
                     Our next programme is being finalised. Check back soon for
                     announcements.
                 </p>
@@ -207,7 +211,7 @@ export default function FilmShow({ film, seo, upcomingFilms }: Props) {
                             style={{
                                 fontFamily: 'var(--font-display)',
                                 fontStyle: 'italic',
-                                fontSize: 18,
+                                fontSize: '1.125rem',
                                 color: 'var(--ink-500)',
                                 margin: '0 0 24px',
                             }}
@@ -218,7 +222,7 @@ export default function FilmShow({ film, seo, upcomingFilms }: Props) {
                     {film.synopsis && (
                         <p
                             style={{
-                                fontSize: 19,
+                                fontSize: '1.1875rem',
                                 lineHeight: 1.55,
                                 color: 'var(--ink-700)',
                                 maxWidth: '60ch',
@@ -228,12 +232,22 @@ export default function FilmShow({ film, seo, upcomingFilms }: Props) {
                         </p>
                     )}
                     {film.cast.length > 0 && (
-                        <p style={{ fontSize: 16, color: 'var(--ink-700)' }}>
+                        <p
+                            style={{
+                                fontSize: '1rem',
+                                color: 'var(--ink-700)',
+                            }}
+                        >
                             <strong>Starring</strong> {film.cast.join(', ')}
                         </p>
                     )}
                     {film.accompaniment && (
-                        <p style={{ fontSize: 16, color: 'var(--ink-700)' }}>
+                        <p
+                            style={{
+                                fontSize: '1rem',
+                                color: 'var(--ink-700)',
+                            }}
+                        >
                             <strong>With live accompaniment by</strong>{' '}
                             {film.accompaniment}
                         </p>

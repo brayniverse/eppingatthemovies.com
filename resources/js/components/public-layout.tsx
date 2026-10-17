@@ -68,7 +68,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                             style={{
                                 fontFamily: 'var(--font-display)',
                                 fontWeight: 700,
-                                fontSize: 20,
+                                fontSize: '1.25rem',
                             }}
                         >
                             Epping at the Movies

@@ -46,7 +46,7 @@ export default function Visit() {
             </h1>
             <p
                 style={{
-                    fontSize: 18,
+                    fontSize: '1.125rem',
                     color: 'var(--ink-700)',
                     margin: '0 0 40px',
                     maxWidth: '62ch',
@@ -74,8 +74,10 @@ export default function Visit() {
                     >
                         {venue.name}
                     </h2>
-                    <p style={{ fontSize: 18, margin: 0 }}>{venue.when}</p>
-                    <dl style={{ margin: 0, fontSize: 17 }}>
+                    <p style={{ fontSize: '1.125rem', margin: 0 }}>
+                        {venue.when}
+                    </p>
+                    <dl style={{ margin: 0, fontSize: '1.125rem' }}>
                         <Detail label="Address" value={venue.address} />
                         <Detail
                             label="Getting here"

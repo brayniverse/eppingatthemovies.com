@@ -38,7 +38,7 @@ export default function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
                     style={{
                         fontFamily: 'var(--font-display)',
                         fontWeight: 700,
-                        fontSize: 22,
+                        fontSize: '1.375rem',
                         color: 'var(--plum-700)',
                         lineHeight: 1.15,
                     }}
@@ -50,10 +50,8 @@ export default function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
                 <div
                     style={{
                         fontFamily: 'var(--font-ui)',
-                        fontSize: 12,
+                        fontSize: '1rem',
                         fontWeight: 600,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
                         color: 'var(--ink-500)',
                         marginTop: 8,
                     }}

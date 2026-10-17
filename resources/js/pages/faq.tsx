@@ -42,7 +42,7 @@ export default function Faq() {
                             style={{
                                 fontFamily: 'var(--font-display)',
                                 fontWeight: 700,
-                                fontSize: 22,
+                                fontSize: '1.375rem',
                                 marginBottom: 8,
                             }}
                         >
@@ -51,7 +51,7 @@ export default function Faq() {
                         <dd
                             style={{
                                 margin: 0,
-                                fontSize: 18,
+                                fontSize: '1.125rem',
                                 lineHeight: 1.6,
                                 color: 'var(--ink-700)',
                             }}

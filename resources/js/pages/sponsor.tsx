@@ -7,7 +7,7 @@ import type { Sponsor } from '@/components/sponsor-card';
 import { sponsor } from '@/content/sponsor';
 
 const paragraphStyle = {
-    fontSize: 19,
+    fontSize: '1.1875rem',
     lineHeight: 1.6,
     color: 'var(--ink-700)',
     maxWidth: '62ch',
@@ -87,7 +87,7 @@ export default function SponsorPage({
                             background: 'white',
                         }}
                     >
-                        <h3 style={{ margin: '0 0 8px', fontSize: 18 }}>
+                        <h3 style={{ margin: '0 0 8px', fontSize: '1.125rem' }}>
                             {way.title}
                         </h3>
                         <p style={{ margin: 0, color: 'var(--ink-700)' }}>
@@ -120,14 +120,14 @@ export default function SponsorPage({
                 <h2 style={headingStyle}>Get in touch</h2>
                 {submitted ? (
                     <div role="status">
-                        <p style={{ fontSize: 18 }}>
+                        <p style={{ fontSize: '1.125rem' }}>
                             Thank you! We've emailed you to confirm, and one of
                             our team will be in touch soon.
                         </p>
                     </div>
                 ) : (
                     <>
-                        <p style={{ fontSize: 18, marginBottom: 32 }}>
+                        <p style={{ fontSize: '1.125rem', marginBottom: 32 }}>
                             Tell us a little about yourself or your business and
                             how you'd like to help, and we'll reply by email.
                         </p>

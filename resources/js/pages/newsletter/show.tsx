@@ -47,7 +47,7 @@ export default function NewsletterShow({
                 <div
                     style={{
                         marginTop: 24,
-                        fontSize: 14,
+                        fontSize: '1rem',
                         color: 'var(--plum-600)',
                         fontWeight: 600,
                     }}

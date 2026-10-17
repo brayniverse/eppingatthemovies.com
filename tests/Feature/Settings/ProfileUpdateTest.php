@@ -2,6 +2,8 @@
 
 use App\Enums\Permission;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Notification;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -14,6 +16,7 @@ test('profile page is displayed', function () {
 });
 
 test('profile information can be updated', function () {
+    Notification::fake();
     $user = User::factory()->create();
 
     $response = $this
@@ -32,6 +35,7 @@ test('profile information can be updated', function () {
     expect($user->name)->toBe('Test User');
     expect($user->email)->toBe('test@example.com');
     expect($user->email_verified_at)->toBeNull();
+    Notification::assertSentTo($user, VerifyEmail::class);
 });
 
 test('phone number can be updated and cleared', function () {
@@ -80,6 +84,17 @@ test('user can delete their account', function () {
         ->assertRedirect(route('home'));
 
     $this->assertGuest();
+    expect($user->fresh())->toBeNull();
+});
+
+test('user without a password can delete their account without one', function () {
+    $user = User::factory()->withoutPassword()->create();
+
+    $this->actingAs($user)
+        ->delete(route('profile.destroy'))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('home'));
+
     expect($user->fresh())->toBeNull();
 });
 

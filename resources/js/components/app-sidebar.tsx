@@ -6,10 +6,10 @@ import {
     HandHeart,
     Inbox,
     HandCoins,
-    LayoutGrid,
     MapPin,
     Newspaper,
     ShieldCheck,
+    Ticket,
     UserRoundCheck,
     Users,
 } from 'lucide-react';
@@ -32,9 +32,9 @@ import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'My bookings',
         href: dashboard(),
-        icon: LayoutGrid,
+        icon: Ticket,
     },
 ];
 

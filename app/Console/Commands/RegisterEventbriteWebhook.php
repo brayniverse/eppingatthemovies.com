@@ -12,11 +12,11 @@ use Illuminate\Console\Command;
 class RegisterEventbriteWebhook extends Command
 {
     /**
-     * The Eventbrite actions that change how many tickets are left.
+     * The Eventbrite actions that change a booking or how many tickets are left.
      *
      * @var list<string>
      */
-    private const array ACTIONS = ['order.placed', 'order.refunded', 'attendee.updated'];
+    private const array ACTIONS = ['order.placed', 'order.updated', 'order.refunded', 'attendee.updated'];
 
     /**
      * Execute the console command.

@@ -4,9 +4,47 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
+import { link, store } from '@/routes/password/confirm';
 
-export default function ConfirmPassword() {
+type Props = {
+    hasPassword: boolean;
+    status?: string;
+};
+
+export default function ConfirmPassword({ hasPassword, status }: Props) {
+    if (!hasPassword) {
+        return (
+            <>
+                <Head title="Confirm it's you" />
+
+                {status && (
+                    <div className="mb-4 text-center text-sm font-medium text-green-600">
+                        {status}
+                    </div>
+                )}
+
+                <Form {...link.form()} className="space-y-6">
+                    {({ processing }) => (
+                        <>
+                            <p className="text-center text-sm text-muted-foreground">
+                                You have not set a password, so we will email
+                                you a link instead. Open it to carry on.
+                            </p>
+                            <Button
+                                className="w-full"
+                                disabled={processing}
+                                data-test="email-confirmation-link-button"
+                            >
+                                {processing && <Spinner />}
+                                Email me a link
+                            </Button>
+                        </>
+                    )}
+                </Form>
+            </>
+        );
+    }
+
     return (
         <>
             <Head title="Confirm password" />
@@ -45,7 +83,7 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm your password',
+    title: 'Confirm it’s you',
     description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+        'This is a secure area of the application. Please confirm it’s you before continuing.',
 };

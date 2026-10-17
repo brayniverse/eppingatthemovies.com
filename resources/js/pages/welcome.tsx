@@ -29,6 +29,7 @@ import {
 import type { FormEvent} from 'react';
 import { useState } from 'react';
 import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
+import { dashboard } from '@/routes';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
 import type { PostSummary } from '@/types';
@@ -338,6 +339,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
         { id: 'find', label: 'Find us', href: '#find' },
         { id: 'volunteer', label: 'Volunteer', href: '#volunteer' },
         { id: 'about', label: 'About', href: '#about' },
+        { id: 'bookings', label: 'My bookings', href: dashboard().url },
     ];
 
     return (

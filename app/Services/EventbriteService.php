@@ -116,11 +116,36 @@ class EventbriteService
     }
 
     /**
+     * Get an order along with its attendees, one per ticket.
+     *
      * @return array<string, mixed>
      */
     public function order(string $orderId): array
     {
-        return $this->client()->get("orders/{$orderId}/")->json();
+        return $this->client()->get("orders/{$orderId}/", ['expand' => 'attendees'])->json();
+    }
+
+    /**
+     * Get every order placed for the event along with its attendees, following Eventbrite's pagination.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function eventOrders(string $eventId): array
+    {
+        $orders = [];
+        $continuation = null;
+
+        do {
+            $page = $this->client()->get("events/{$eventId}/orders/", array_filter([
+                'expand' => 'attendees',
+                'continuation' => $continuation,
+            ]))->json();
+
+            array_push($orders, ...$page['orders'] ?? []);
+            $continuation = $page['pagination']['continuation'] ?? null;
+        } while (($page['pagination']['has_more_items'] ?? false) && $continuation !== null);
+
+        return $orders;
     }
 
     /**

@@ -64,6 +64,16 @@ it('attaches a guest application to an existing user without changing their deta
         ->and(VolunteerApplication::sole())->user_id->toBe($user->id)->name->toBe('Someone Else');
 });
 
+it('attaches a guest application to an existing user whatever the case of the email', function () {
+    $user = User::factory()->create(['email' => 'margaret@example.com']);
+    $role = VolunteerRole::factory()->create();
+
+    $this->post(route('volunteer.store'), ['name' => 'Margaret', 'email' => 'Margaret@Example.com', 'roles' => [$role->id]]);
+
+    expect(User::count())->toBe(1)
+        ->and(VolunteerApplication::sole()->user_id)->toBe($user->id);
+});
+
 it('uses the signed-in user rather than the submitted email', function () {
     $user = User::factory()->create();
     $role = VolunteerRole::factory()->create();

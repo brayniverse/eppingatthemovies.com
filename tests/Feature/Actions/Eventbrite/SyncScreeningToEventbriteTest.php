@@ -267,5 +267,7 @@ it('stops sales instead of unpublishing an event that has sold tickets', functio
     app(SyncScreeningToEventbrite::class)($screening);
 
     expect(sentToEventbrite('POST', 'events/1001/ticket_classes/2001/')->sole()['ticket_class']['hidden'])->toBeTrue()
-        ->and(sentToEventbrite('POST', 'events/1001/ticket_classes/2002/')->sole()['ticket_class']['hidden'])->toBeTrue();
+        ->and(sentToEventbrite('POST', 'events/1001/ticket_classes/2002/')->sole()['ticket_class']['hidden'])->toBeTrue()
+        ->and(sentToEventbrite('POST', 'events/1001/unpublish/'))->toBeEmpty()
+        ->and($screening->fresh()->eventbrite_tickets_sold)->toBe(3);
 });

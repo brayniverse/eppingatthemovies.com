@@ -39,6 +39,7 @@ return [
         'token' => env('EVENTBRITE_TOKEN'),
         'organization_id' => env('EVENTBRITE_ORGANIZATION_ID'),
         'organizer_id' => env('EVENTBRITE_ORGANIZER_ID'),
+        'webhook_secret' => env('EVENTBRITE_WEBHOOK_SECRET'),
         'base_url' => 'https://www.eventbriteapi.com/v3',
     ],
 

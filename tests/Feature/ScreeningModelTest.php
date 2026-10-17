@@ -2,6 +2,7 @@
 
 use App\Enums\EventbriteSyncStatus;
 use App\Enums\PublishingStatus;
+use App\Enums\TicketAvailability;
 use App\Jobs\SyncEventbriteEvent;
 use App\Models\Screening;
 use App\Models\Venue;
@@ -124,3 +125,15 @@ test('changing a venue queues syncs for its upcoming linked screenings', functio
     Queue::assertPushedTimes(SyncEventbriteEvent::class, 1);
     Queue::assertPushed(SyncEventbriteEvent::class, fn (SyncEventbriteEvent $job) => $job->screening->is($linked));
 });
+
+test('ticket availability compares tickets sold with the capacity', function (?int $sold, ?TicketAvailability $availability) {
+    $screening = Screening::factory()->make(['capacity' => 100, 'eventbrite_tickets_sold' => $sold]);
+
+    expect($screening->ticketAvailability())->toBe($availability);
+})->with([
+    'sales unknown' => [null, null],
+    'plenty left' => [84, null],
+    'at 15% left' => [85, TicketAvailability::FewLeft],
+    'none left' => [100, TicketAvailability::SoldOut],
+    'oversold' => [103, TicketAvailability::SoldOut],
+]);

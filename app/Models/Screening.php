@@ -6,6 +6,7 @@ use App\Concerns\HasPublishingWorkflow;
 use App\Enums\EventbriteSyncStatus;
 use App\Enums\Permission;
 use App\Enums\PublishingStatus;
+use App\Enums\TicketAvailability;
 use App\Jobs\SyncEventbriteEvent;
 use App\Services\EventbriteService;
 use Database\Factories\ScreeningFactory;
@@ -123,6 +124,8 @@ class Screening extends Model
             'eventbrite_published_at' => 'datetime',
             'eventbrite_sync_status' => EventbriteSyncStatus::class,
             'eventbrite_synced_at' => 'datetime',
+            'eventbrite_tickets_sold' => 'integer',
+            'eventbrite_sales_counted_at' => 'datetime',
         ];
     }
 
@@ -144,6 +147,26 @@ class Screening extends Model
     protected function ticketCapacity(): Attribute
     {
         return Attribute::get(fn () => $this->capacity ?? $this->venue?->capacity);
+    }
+
+    /**
+     * Describe how many tickets are left, or null when there are plenty or sales are unknown.
+     */
+    public function ticketAvailability(): ?TicketAvailability
+    {
+        if ($this->eventbrite_tickets_sold === null || $this->ticket_capacity === null) {
+            return null;
+        }
+
+        return TicketAvailability::forTickets($this->ticket_capacity - $this->eventbrite_tickets_sold, $this->ticket_capacity);
+    }
+
+    /**
+     * Get the organiser's Eventbrite dashboard for the screening's event.
+     */
+    public function eventbriteDashboardUrl(): ?string
+    {
+        return $this->eventbrite_event_id === null ? null : "https://www.eventbrite.co.uk/myevent?eid={$this->eventbrite_event_id}";
     }
 
     /**

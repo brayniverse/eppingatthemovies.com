@@ -123,6 +123,7 @@ describe('show', function () {
         $screening = Screening::factory()->onEventbrite()->create([
             'eventbrite_sync_status' => EventbriteSyncStatus::Failed,
             'eventbrite_sync_error' => 'The venue is invalid.',
+            'eventbrite_tickets_sold' => 30,
         ]);
 
         $this->actingAs(userWithPermissions(Permission::ProgrammeView))
@@ -131,6 +132,8 @@ describe('show', function () {
                 ->where('eventbrite.url', 'https://www.eventbrite.co.uk/e/film-tickets-1001')
                 ->where('eventbrite.sync_status_label', 'Sync failed')
                 ->where('eventbrite.sync_error', 'The venue is invalid.')
+                ->where('eventbrite.dashboard_url', 'https://www.eventbrite.co.uk/myevent?eid=1001')
+                ->where('eventbrite.tickets_sold', 30)
                 ->where('eventbrite.can_sync', true));
     });
 });

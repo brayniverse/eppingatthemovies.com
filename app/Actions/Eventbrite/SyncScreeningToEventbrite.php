@@ -161,7 +161,11 @@ class SyncScreeningToEventbrite
             }
         }
 
-        $screening->forceFill(['eventbrite_ticket_classes' => $ticketClassIds])->saveQuietly();
+        $screening->forceFill([
+            'eventbrite_ticket_classes' => $ticketClassIds,
+            'eventbrite_tickets_sold' => (int) $existing->sum('quantity_sold'),
+            'eventbrite_sales_counted_at' => now(),
+        ])->saveQuietly();
     }
 
     /**
@@ -234,7 +238,7 @@ class SyncScreeningToEventbrite
             return;
         }
 
-        if ($isLive && $this->eventbrite->ticketsSold($event['id']) === 0) {
+        if ($isLive && $screening->eventbrite_tickets_sold === 0) {
             $this->eventbrite->unpublishEvent($event['id']);
         }
 

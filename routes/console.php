@@ -11,3 +11,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('model:prune', ['--model' => [VolunteerApplication::class]])->daily();
 Schedule::command('eventbrite:publish-due')->everyMinute()->withoutOverlapping();
+Schedule::command('eventbrite:refresh-sales')->everyFifteenMinutes()->withoutOverlapping();

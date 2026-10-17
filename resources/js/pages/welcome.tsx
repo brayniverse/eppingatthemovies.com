@@ -54,8 +54,15 @@ interface ScreeningData {
     location: string | null;
     address: string | null;
     eventbriteUrl: string | null;
+    availability: 'sold_out' | 'few_left' | null;
     cancelled: boolean;
 }
+
+function canBook(film: ScreeningData | null): film is ScreeningData & { eventbriteUrl: string } {
+    return Boolean(film?.eventbriteUrl) && !film?.cancelled && film?.availability !== 'sold_out';
+}
+
+const availabilityLabels = { sold_out: 'Sold out', few_left: 'Last few tickets' } as const;
 
 interface VolunteerRole {
     id: number;
@@ -381,7 +388,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                             {n.label}
                         </a>
                     ))}
-                    {nextFilm?.eventbriteUrl ? (
+                    {canBook(nextFilm) ? (
                         <a
                             href={nextFilm.eventbriteUrl}
                             target="_blank"
@@ -401,7 +408,7 @@ function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
                     className="eatm-nav-mobile"
                     style={{ marginLeft: 'auto', gap: 10, alignItems: 'center' }}
                 >
-                    {nextFilm?.eventbriteUrl ? (
+                    {canBook(nextFilm) ? (
                         <a
                             href={nextFilm.eventbriteUrl}
                             target="_blank"
@@ -634,7 +641,7 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                     )}
                     <KeyFacts inverse={true} film={film} />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 'var(--s-6)' }}>
-                        {film.eventbriteUrl && !film.cancelled ? (
+                        {canBook(film) ? (
                             <a
                                 href={film.eventbriteUrl}
                                 target="_blank"
@@ -644,6 +651,14 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                             >
                                 <Ticket size={18} /> Book on Eventbrite
                             </a>
+                        ) : film.availability === 'sold_out' && !film.cancelled ? (
+                            <span
+                                className="eatm-btn eatm-btn-marquee"
+                                aria-disabled="true"
+                                style={{ opacity: 0.6, cursor: 'not-allowed' }}
+                            >
+                                <Ticket size={18} /> Sold out
+                            </span>
                         ) : (
                             <a
                                 href="#whatson"
@@ -653,11 +668,31 @@ function HeroPoster({ film }: { film: ScreeningData | null }) {
                                 <Ticket size={18} /> See full programme
                             </a>
                         )}
+                        {film.availability === 'few_left' && canBook(film) && (
+                            <span
+                                style={{
+                                    alignSelf: 'center',
+                                    background: 'var(--marquee-500)',
+                                    color: 'var(--plum-900)',
+                                    padding: '6px 12px',
+                                    borderRadius: 999,
+                                    fontFamily: 'var(--font-ui)',
+                                    fontWeight: 700,
+                                    fontSize: 13,
+                                    letterSpacing: '0.08em',
+                                    textTransform: 'uppercase',
+                                }}
+                            >
+                                {availabilityLabels.few_left}
+                            </span>
+                        )}
                     </div>
                     <p style={{ fontSize: 14, color: 'rgba(245,236,217,.65)', marginTop: 14, marginBottom: 0 }}>
                         {film.cancelled
                             ? 'This screening has been cancelled.'
-                            : film.eventbriteUrl
+                            : film.availability === 'sold_out'
+                              ? 'This screening is sold out.'
+                              : film.eventbriteUrl
                               ? 'Book online or pay on the door — card only please.'
                               : 'Pay on the door — card only please.'}
                     </p>
@@ -723,7 +758,9 @@ function UpcomingCard({ film }: { film: ScreeningData }) {
                         }}
                     >
                         {film.dateShort.day} · {film.dateShort.mon} · {film.time}
-                        {film.cancelled && ' · Cancelled'}
+                        {film.cancelled
+                            ? ' · Cancelled'
+                            : film.availability && ` · ${availabilityLabels[film.availability]}`}
                     </span>
                 </div>
                 <div

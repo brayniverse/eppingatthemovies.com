@@ -116,6 +116,28 @@ class EventbriteService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function order(string $orderId): array
+    {
+        return $this->client()->get("orders/{$orderId}/")->json();
+    }
+
+    /**
+     * Ask Eventbrite to notify the URL whenever the given actions happen on the organisation's events.
+     *
+     * @param  list<string>  $actions
+     * @return array<string, mixed>
+     */
+    public function createWebhook(string $endpointUrl, array $actions): array
+    {
+        return $this->client()->post("organizations/{$this->organizationId()}/webhooks/", [
+            'endpoint_url' => $endpointUrl,
+            'actions' => implode(',', $actions),
+        ])->json();
+    }
+
+    /**
      * @param  array<string, mixed>  $ticketClass
      * @return array<string, mixed>
      */

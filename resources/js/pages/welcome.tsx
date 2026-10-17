@@ -30,7 +30,8 @@ import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
 import { availabilityLabels, canBook } from '@/lib/screenings';
-import { dashboard, whatsOn } from '@/routes';
+import { about, dashboard, faq, visit, whatsOn } from '@/routes';
+import { index as filmsIndex } from '@/routes/films';
 import { show as filmShow } from '@/routes/films';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
@@ -1501,11 +1502,13 @@ function SiteFooter() {
                         style={{ listStyle: 'none', padding: 0, margin: '10px 0 0', display: 'grid', gap: 8, fontSize: 16 }}
                     >
                         {[
-                            ["What's on", '#whatson'],
-                            ['Volunteer', '#volunteer'],
-                            ['Sponsors', '#sponsors'],
-                            ['Newsletter', '#newsletter'],
-                            ['About', '#about'],
+                            ["What's on", whatsOn().url],
+                            ["Films we've shown", filmsIndex().url],
+                            ['Visit', visit().url],
+                            ['FAQ', faq().url],
+                            ['About', about().url],
+                            ['Volunteer', volunteerCreate().url],
+                            ['News', newsIndex().url],
                         ].map(([label, href]) => (
                             <li key={href}>
                                 <a href={href} style={{ color: '#d9c7b5', textDecoration: 'none' }}>

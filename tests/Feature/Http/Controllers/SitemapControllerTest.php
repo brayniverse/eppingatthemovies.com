@@ -14,6 +14,9 @@ it('lists the public pages and published posts', function () {
         ->assertSee('<loc>'.route('films.index').'</loc>', false)
         ->assertSee('<loc>'.route('news.index').'</loc>', false)
         ->assertSee('<loc>'.route('volunteer.create').'</loc>', false)
+        ->assertSee('<loc>'.route('visit').'</loc>', false)
+        ->assertSee('<loc>'.route('faq').'</loc>', false)
+        ->assertSee('<loc>'.route('about').'</loc>', false)
         ->assertSee('<loc>'.route('news.show', 'summer-season').'</loc>', false)
         ->assertSee('<lastmod>2026-06-01T12:00:00+00:00</lastmod>', false);
 });

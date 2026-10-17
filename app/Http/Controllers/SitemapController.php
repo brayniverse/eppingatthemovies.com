@@ -19,6 +19,9 @@ class SitemapController extends Controller
             ['url' => route('films.index'), 'lastModified' => null],
             ['url' => route('news.index'), 'lastModified' => null],
             ['url' => route('volunteer.create'), 'lastModified' => null],
+            ['url' => route('visit'), 'lastModified' => null],
+            ['url' => route('faq'), 'lastModified' => null],
+            ['url' => route('about'), 'lastModified' => null],
             ...Screening::visible()->whereNotNull('slug')->orderByDesc('starts_at')->get()->map(fn (Screening $screening) => [
                 'url' => route('films.show', $screening->slug),
                 'lastModified' => $screening->updated_at,

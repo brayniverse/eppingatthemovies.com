@@ -22,6 +22,9 @@ class PreventIndexing
         'news.index',
         'news.show',
         'volunteer.create',
+        'about',
+        'faq',
+        'visit',
     ];
 
     /**

@@ -2,9 +2,9 @@
 
 use App\Models\User;
 
-it('lets search engines index public pages', function () {
-    $this->get(route('home'))->assertHeaderMissing('X-Robots-Tag');
-});
+it('lets search engines index public pages', function (string $route) {
+    $this->get(route($route))->assertHeaderMissing('X-Robots-Tag');
+})->with(['home', 'whats-on', 'films.index', 'about', 'faq', 'visit']);
 
 it('keeps pages for signed-out visitors out of search results', function (string $route) {
     $this->get(route($route))->assertHeader('X-Robots-Tag', 'noindex, nofollow');

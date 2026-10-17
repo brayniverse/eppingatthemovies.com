@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { dashboard, home } from '@/routes';
+import { about, dashboard, faq, home, visit, whatsOn } from '@/routes';
+import { index as filmsIndex } from '@/routes/films';
 import { index as newsIndex } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
 
@@ -10,6 +11,15 @@ const navLinkStyle = {
     color: 'var(--plum-600)',
     textDecoration: 'none',
 };
+
+const footerLinks = [
+    ['About', about()],
+    ['FAQ', faq()],
+    ['Visit', visit()],
+    ["Films we've shown", filmsIndex()],
+    ['Volunteer', volunteerCreate()],
+    ['News', newsIndex()],
+] as const;
 
 /**
  * Chrome for public pages other than the homepage, using the homepage's design tokens.
@@ -60,9 +70,21 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
                             Epping at the Movies
                         </span>
                     </Link>
-                    <nav style={{ display: 'flex', gap: 20 }}>
+                    <nav
+                        style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: '8px 20px',
+                        }}
+                    >
+                        <Link href={whatsOn()} style={navLinkStyle}>
+                            What's on
+                        </Link>
                         <Link href={newsIndex()} style={navLinkStyle}>
                             News
+                        </Link>
+                        <Link href={visit()} style={navLinkStyle}>
+                            Visit
                         </Link>
                         <Link href={volunteerCreate()} style={navLinkStyle}>
                             Volunteer
@@ -79,6 +101,24 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             >
                 {children}
             </main>
+            <footer style={{ borderTop: '1px solid rgba(0,0,0,.08)' }}>
+                <nav
+                    aria-label="Footer"
+                    className="eatm-container"
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '8px 24px',
+                        padding: '24px var(--gutter)',
+                    }}
+                >
+                    {footerLinks.map(([label, href]) => (
+                        <Link key={label} href={href} style={navLinkStyle}>
+                            {label}
+                        </Link>
+                    ))}
+                </nav>
+            </footer>
         </div>
     );
 }

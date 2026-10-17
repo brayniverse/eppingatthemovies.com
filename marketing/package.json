@@ -1,0 +1,28 @@
+{
+    "name": "eatm-marketing",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "studio": "remotion studio",
+        "render:instagram": "remotion render InstagramReel out/instagram-reel.mp4 --codec=h264 && remotion still InstagramPost out/instagram-post.png",
+        "render:facebook": "remotion render FacebookReel out/facebook-reel.mp4 --codec=h264 && remotion render FacebookFeed out/facebook-feed.mp4 --codec=h264",
+        "render:eventbrite": "remotion still EventbriteBanner out/eventbrite-banner.jpg --image-format=jpeg --jpeg-quality=92",
+        "render:general": "remotion render General-InstagramReel out/the-general/instagram-reel.mp4 --codec=h264 && remotion still General-InstagramPost out/the-general/instagram-post.png && remotion render General-FacebookReel out/the-general/facebook-reel.mp4 --codec=h264 && remotion render General-FacebookFeed out/the-general/facebook-feed.mp4 --codec=h264 && remotion still General-EventbriteBanner out/the-general/eventbrite-banner.jpg --image-format=jpeg --jpeg-quality=92",
+        "render:polls": "node scripts/render-polls.mjs",
+        "render:share": "remotion still ShareImage ../public/images/share.png",
+        "render": "npm run render:instagram && npm run render:facebook && npm run render:eventbrite && npm run render:general && npm run render:polls",
+        "types:check": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@remotion/cli": "4.0.536",
+        "@remotion/fonts": "4.0.536",
+        "@remotion/google-fonts": "4.0.536",
+        "react": "19.2.0",
+        "react-dom": "19.2.0",
+        "remotion": "4.0.536"
+    },
+    "devDependencies": {
+        "@types/react": "^19.2.0",
+        "typescript": "^5.7.2"
+    }
+}

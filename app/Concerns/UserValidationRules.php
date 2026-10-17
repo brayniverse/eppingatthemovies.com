@@ -22,6 +22,7 @@ trait UserValidationRules
         return [
             ...$this->profileRules($userId),
             'phone' => ['nullable', 'string', 'max:50'],
+            'send_invite' => ['boolean'],
             'roles' => ['array'],
             'roles.*' => ['integer', Rule::exists(Role::class, 'id')],
         ];

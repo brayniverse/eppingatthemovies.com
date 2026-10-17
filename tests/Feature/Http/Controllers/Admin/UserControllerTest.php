@@ -2,6 +2,8 @@
 
 use App\Enums\Permission;
 use App\Models\User;
+use App\Notifications\UserInvited;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
 describe('index', function () {
@@ -46,6 +48,25 @@ describe('store', function () {
             ->and($user->email_verified_at)->toBeNull()
             ->and($user->phone)->toBe('07700 900000')
             ->and($user->hasRole($role))->toBeTrue();
+    });
+
+    it('sends an invite when asked', function () {
+        Notification::fake();
+
+        $this->actingAs(userWithPermissions(Permission::UsersManage))
+            ->post(route('admin.users.store'), ['name' => 'Ada', 'email' => 'ada@example.com', 'send_invite' => '1'])
+            ->assertSessionHasNoErrors();
+
+        Notification::assertSentTo(User::firstWhere('email', 'ada@example.com'), UserInvited::class);
+    });
+
+    it('does not send an invite by default', function () {
+        Notification::fake();
+
+        $this->actingAs(userWithPermissions(Permission::UsersManage))
+            ->post(route('admin.users.store'), ['name' => 'Ada', 'email' => 'ada@example.com']);
+
+        Notification::assertNothingSent();
     });
 
     it('returns 403 to users who can only view users', function () {

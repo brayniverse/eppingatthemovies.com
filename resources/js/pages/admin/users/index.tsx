@@ -13,6 +13,7 @@ type UserRow = {
     phone: string | null;
     roles: string[];
     has_password: boolean;
+    invited_at: string | null;
     email_verified: boolean;
     can_update: boolean;
 };
@@ -101,7 +102,9 @@ export default function UsersIndex({
                                     </td>
                                     <td className="px-4 py-3 text-muted-foreground">
                                         {!user.has_password
-                                            ? 'Not claimed'
+                                            ? user.invited_at
+                                                ? `Invited ${user.invited_at}`
+                                                : 'Not claimed'
                                             : user.email_verified
                                               ? 'Active'
                                               : 'Unverified'}

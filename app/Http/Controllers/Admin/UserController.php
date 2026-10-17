@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\InviteUser;
 use App\Actions\PreventRoleManagerLockout;
 use App\Concerns\PreventsPrivilegeEscalation;
 use App\Http\Controllers\Controller;
@@ -41,6 +42,7 @@ class UserController extends Controller
                 'phone' => $user->phone,
                 'roles' => $user->roles->pluck('name'),
                 'has_password' => $user->password !== null,
+                'invited_at' => $user->invited_at?->diffForHumans(),
                 'email_verified' => $user->email_verified_at !== null,
                 'can_update' => $actor->can('update', $user),
             ]);
@@ -65,13 +67,17 @@ class UserController extends Controller
     /**
      * Create a user without a password; they claim the account by resetting it.
      */
-    public function store(StoreUserRequest $request): RedirectResponse
+    public function store(StoreUserRequest $request, InviteUser $inviteUser): RedirectResponse
     {
         $user = User::create($request->safe()->only(['name', 'email', 'phone']));
 
         $user->roles()->sync($request->validated('roles', []));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('User created.')]);
+        if ($request->boolean('send_invite')) {
+            $inviteUser($user);
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $request->boolean('send_invite') ? __('User created and invited.') : __('User created.')]);
 
         return to_route('admin.users.index');
     }
@@ -88,9 +94,11 @@ class UserController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'roles' => $user->roles()->pluck('id'),
+                'invited_at' => $user->invited_at?->diffForHumans(),
             ],
             'roles' => $this->roleOptions($request->user()),
             'canDelete' => $request->user()->can('delete', $user),
+            'canInvite' => $request->user()->can('invite', $user),
         ]);
     }
 

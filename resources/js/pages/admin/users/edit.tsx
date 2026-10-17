@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import UserInvitationController from '@/actions/App/Http/Controllers/Admin/UserInvitationController';
 import ConfirmDelete from '@/components/admin/confirm-delete';
 import UserFormFields from '@/components/admin/user-form-fields';
 import type { UserFormDefaults } from '@/components/admin/user-form-fields';
@@ -12,10 +13,12 @@ export default function EditUser({
     user,
     roles,
     canDelete,
+    canInvite,
 }: {
-    user: UserFormDefaults & { id: number };
+    user: UserFormDefaults & { id: number; invited_at: string | null };
     roles: RoleOption[];
     canDelete: boolean;
+    canInvite: boolean;
 }) {
     return (
         <>
@@ -40,6 +43,35 @@ export default function EditUser({
                         )}
                     </Form>
                 </div>
+
+                {canInvite && (
+                    <div className="space-y-4">
+                        <Heading
+                            variant="small"
+                            title="Invite"
+                            description={
+                                user.invited_at
+                                    ? `Invited ${user.invited_at}. Sending again emails a fresh link; the link lasts 7 days.`
+                                    : 'Email a link for choosing a password. The link lasts 7 days.'
+                            }
+                        />
+                        <Form
+                            {...UserInvitationController.store.form(user.id)}
+                            options={{ preserveScroll: true }}
+                        >
+                            {({ processing }) => (
+                                <Button
+                                    variant="secondary"
+                                    disabled={processing}
+                                >
+                                    {user.invited_at
+                                        ? 'Resend invite'
+                                        : 'Send invite'}
+                                </Button>
+                            )}
+                        </Form>
+                    </div>
+                )}
 
                 {canDelete && (
                     <div className="space-y-4">

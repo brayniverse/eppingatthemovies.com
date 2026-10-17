@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\NewsletterEdition;
 use App\Models\Post;
 use App\Models\Screening;
 use Illuminate\Http\Response;
@@ -18,7 +19,9 @@ class SitemapController extends Controller
             ['url' => route('whats-on'), 'lastModified' => null],
             ['url' => route('films.index'), 'lastModified' => null],
             ['url' => route('news.index'), 'lastModified' => null],
+            ['url' => route('newsletter.index'), 'lastModified' => null],
             ['url' => route('volunteer.create'), 'lastModified' => null],
+            ['url' => route('sponsor.create'), 'lastModified' => null],
             ['url' => route('visit'), 'lastModified' => null],
             ['url' => route('faq'), 'lastModified' => null],
             ['url' => route('about'), 'lastModified' => null],
@@ -29,6 +32,10 @@ class SitemapController extends Controller
             ...Post::visible()->orderByDesc('visible_after')->latest()->get()->map(fn (Post $post) => [
                 'url' => route('news.show', $post->slug),
                 'lastModified' => $post->updated_at,
+            ]),
+            ...NewsletterEdition::visible()->orderByDesc('sent_at')->get(['slug', 'updated_at'])->map(fn (NewsletterEdition $edition) => [
+                'url' => route('newsletter.show', $edition->slug),
+                'lastModified' => $edition->updated_at,
             ]),
         ];
 

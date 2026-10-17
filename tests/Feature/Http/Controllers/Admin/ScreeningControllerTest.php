@@ -76,6 +76,36 @@ describe('store', function () {
             ->and($screening->cast)->toBe(['Ben Whishaw', 'Hugh Bonneville']);
     });
 
+    it('opens doors 30 minutes before the film unless told otherwise', function () {
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->post(route('admin.programme.store'), ['title' => 'Paddington', 'doors_open_minutes_before' => ''])
+            ->assertSessionHasNoErrors();
+
+        expect(Screening::sole()->doors_open_minutes_before)->toBe(30);
+    });
+
+    it('stores the price note and live accompaniment', function () {
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->post(route('admin.programme.store'), [
+                'title' => 'The General',
+                'doors_open_minutes_before' => '45',
+                'price_note' => 'Includes a mince pie',
+                'accompaniment' => 'Neil Brand',
+            ])
+            ->assertSessionHasNoErrors();
+
+        expect(Screening::sole())
+            ->doors_open_minutes_before->toBe(45)
+            ->price_note->toBe('Includes a mince pie')
+            ->accompaniment->toBe('Neil Brand');
+    });
+
+    it('rejects doors opening more than four hours early', function () {
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->post(route('admin.programme.store'), ['title' => 'Paddington', 'doors_open_minutes_before' => '241'])
+            ->assertSessionHasErrors(['doors_open_minutes_before' => 'The doors open minutes before field must not be greater than 240.']);
+    });
+
     it('rejects an archived venue', function () {
         $venue = Venue::factory()->archived()->create();
 

@@ -3,7 +3,6 @@ import {
     Accessibility,
     ArrowRight,
     Camera,
-    CheckCircle,
     CircleParking,
     Clock,
     DoorOpen,
@@ -24,16 +23,20 @@ import {
     Wine,
     X,
 } from 'lucide-react';
-import type { FormEvent} from 'react';
 import { useState } from 'react';
 import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
+import NewsletterSignupForm from '@/components/newsletter-signup-form';
 import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
+import SponsorCard from '@/components/sponsor-card';
+import type { Sponsor } from '@/components/sponsor-card';
 import { availabilityLabels, canBook } from '@/lib/screenings';
 import { about, dashboard, faq, visit, whatsOn } from '@/routes';
 import { index as filmsIndex } from '@/routes/films';
 import { show as filmShow } from '@/routes/films';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
+import { index as newsletterIndex } from '@/routes/newsletter';
+import { create as sponsorCreate } from '@/routes/sponsor';
 import { create as volunteerCreate } from '@/routes/volunteer';
 import type { PostSummary, ScreeningData } from '@/types';
 
@@ -49,13 +52,6 @@ interface VolunteerRole {
     blurb: string | null;
     need: string | null;
     acceptingApplications: boolean;
-}
-
-interface Sponsor {
-    name: string;
-    role: string | null;
-    logoUrl: string | null;
-    websiteUrl: string | null;
 }
 
 
@@ -1048,63 +1044,6 @@ function VolunteerSection({ roles }: { roles: VolunteerRole[] }) {
 
 // ---------- Sponsors ----------
 
-function SponsorCard({ sponsor }: { sponsor: Sponsor }) {
-    const card = (
-        <div
-            style={{
-                padding: '28px 24px',
-                background: 'var(--eatm-surface)',
-                border: '1px solid var(--eatm-border)',
-                borderRadius: 'var(--r-md)',
-                boxShadow: 'var(--shadow-xs)',
-                display: 'grid',
-                placeItems: 'center',
-                minHeight: 120,
-                textAlign: 'center',
-            }}
-        >
-            {sponsor.logoUrl ? (
-                <img src={sponsor.logoUrl} alt={sponsor.name} style={{ maxHeight: 64, maxWidth: '100%', objectFit: 'contain' }} />
-            ) : (
-                <div
-                    style={{
-                        fontFamily: 'var(--font-display)',
-                        fontWeight: 700,
-                        fontSize: 22,
-                        color: 'var(--plum-700)',
-                        lineHeight: 1.15,
-                    }}
-                >
-                    {sponsor.name}
-                </div>
-            )}
-            {sponsor.role && (
-                <div
-                    style={{
-                        fontFamily: 'var(--font-ui)',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
-                        color: 'var(--ink-500)',
-                        marginTop: 8,
-                    }}
-                >
-                    {sponsor.role}
-                </div>
-            )}
-        </div>
-    );
-
-    return sponsor.websiteUrl ? (
-        <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
-            {card}
-        </a>
-    ) : (
-        card
-    );
-}
-
 function SponsorsSection({ sponsors }: { sponsors: Sponsor[] }) {
     return (
         <section id="sponsors" aria-labelledby="sponsors-heading" style={{ background: 'var(--cream-50)' }}>
@@ -1146,12 +1085,9 @@ function SponsorsSection({ sponsors }: { sponsors: Sponsor[] }) {
                 </div>
                 <div style={{ marginTop: 32, fontSize: 15, color: 'var(--ink-500)' }}>
                     Want to support EATM?{' '}
-                    <a
-                        href="mailto:supporters@eppingatthemovies.com"
-                        style={{ color: 'var(--plum-600)', fontWeight: 600 }}
-                    >
-                        supporters@eppingatthemovies.com
-                    </a>
+                    <Link href={sponsorCreate()} style={{ color: 'var(--plum-600)', fontWeight: 600 }}>
+                        Become a sponsor →
+                    </Link>
                 </div>
             </div>
         </section>
@@ -1261,17 +1197,6 @@ function NewsSection({ posts }: { posts: PostSummary[] }) {
 // ---------- Newsletter ----------
 
 function NewsletterBand() {
-    const [email, setEmail] = useState('');
-    const [submitted, setSubmitted] = useState(false);
-
-    function handleSubmit(e: FormEvent) {
-        e.preventDefault();
-
-        if (email.includes('@')) {
-            setSubmitted(true);
-        }
-    }
-
     return (
         <section
             id="newsletter"
@@ -1322,64 +1247,13 @@ function NewsletterBand() {
                     of weeks before. No spam, ever. Unsubscribe whenever.
                 </p>
 
-                {submitted ? (
-                    <div
-                        role="status"
-                        style={{
-                            maxWidth: 520,
-                            margin: '0 auto',
-                            padding: '20px 24px',
-                            background: 'rgba(244,184,82,.12)',
-                            border: '1.5px solid var(--marquee-500)',
-                            borderRadius: 'var(--r-md)',
-                            color: 'var(--cream-50)',
-                            fontSize: 17,
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 10,
-                            justifyContent: 'center',
-                        }}
-                    >
-                        <CheckCircle size={22} color="var(--marquee-500)" />
-                        Thanks — see you at the next screening. Look out for an email a couple of weeks before.
-                    </div>
-                ) : (
-                    <form
-                        onSubmit={handleSubmit}
-                        style={{ display: 'flex', gap: 10, maxWidth: 520, margin: '0 auto', flexWrap: 'wrap' }}
-                    >
-                        <label htmlFor="news-email" className="sr-only">
-                            Email address
-                        </label>
-                        <input
-                            id="news-email"
-                            type="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="you@example.com"
-                            style={{
-                                flex: '1 1 220px',
-                                minHeight: 52,
-                                padding: '12px 18px',
-                                borderRadius: 999,
-                                border: '1.5px solid rgba(245,236,217,.3)',
-                                background: 'rgba(0,0,0,.25)',
-                                color: 'var(--cream-50)',
-                                fontFamily: 'var(--font-body)',
-                                fontSize: 17,
-                                outline: 'none',
-                            }}
-                        />
-                        <button
-                            type="submit"
-                            className="eatm-btn eatm-btn-marquee"
-                            style={{ boxShadow: 'var(--glow-marquee)' }}
-                        >
-                            <Mail size={18} /> Sign me up
-                        </button>
-                    </form>
-                )}
+                <NewsletterSignupForm tone="dark" />
+
+                <p style={{ margin: '20px 0 0', fontSize: 16 }}>
+                    <Link href={newsletterIndex()} style={{ color: 'var(--marquee-500)', fontWeight: 600 }}>
+                        Read past editions
+                    </Link>
+                </p>
 
                 <BulbRow count={7} />
             </div>
@@ -1509,6 +1383,7 @@ function SiteFooter() {
                             ['About', about().url],
                             ['Volunteer', volunteerCreate().url],
                             ['News', newsIndex().url],
+                            ['Newsletter', newsletterIndex().url],
                         ].map(([label, href]) => (
                             <li key={href}>
                                 <a href={href} style={{ color: '#d9c7b5', textDecoration: 'none' }}>

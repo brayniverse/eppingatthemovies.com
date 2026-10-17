@@ -1,6 +1,11 @@
 import { Audio, interpolate, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { ctaIn } from './beats';
-import { pianoButtonAt, pianoTrack } from './event';
+
+/** Path under public/ of the piano accompaniment for the promo, or null to render without it. */
+const pianoTrack: string | null = 'the-general/audio/piano.mp3';
+
+/** Where the piano piece's final "button" chord sits in the source file, in seconds. */
+const pianoButtonAt = 49.6;
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 

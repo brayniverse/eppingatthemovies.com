@@ -6,13 +6,14 @@ import { BulbRow } from '../components/BulbRow';
 import { TicketCard } from '../components/TicketCard';
 import { Wordmark } from '../components/Wordmark';
 import { stills } from './clips';
-import { event } from './event';
+import { useScreening } from '../screening';
 import { StillScreen } from './StillScreen';
 
 /**
  * 4:5 feed still: the locomotive on screen with the title as a lower third, and the ticket below.
  */
 export const GeneralPost: React.FC = () => {
+    const event = useScreening();
     return (
         <AbsoluteFill style={{ fontFamily: fonts.body }}>
             <Backdrop />

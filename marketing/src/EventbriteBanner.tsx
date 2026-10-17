@@ -7,19 +7,21 @@ import { FilmPoster } from './components/FilmPoster';
 import { PortraitWash } from './components/Intro';
 import { TicketCard } from './components/TicketCard';
 import { Wordmark } from './components/Wordmark';
-import { screening } from './screening';
+import { credits, starring, titleSize, useScreening } from './screening';
 
 /**
  * 2:1 Eventbrite event image. It lives on the booking page, so there's no call to action.
  */
 export const EventbriteBanner: React.FC = () => {
+    const screening = useScreening();
+    const cast = starring(screening);
+
     return (
         <AbsoluteFill style={{ fontFamily: fonts.body }}>
             <Backdrop />
             <PortraitWash
-                top={-430}
+                top={-200}
                 opacity={0.3}
-                imageWidth={2400}
                 gradient={`linear-gradient(to right, ${colors.plum800} 28%, ${colors.plum800}99 55%, ${colors.plum800}66 72%, ${colors.plum800} 90%), linear-gradient(to bottom, ${colors.plum800}00 60%, ${colors.plum800} 95%)`}
             />
 
@@ -46,27 +48,26 @@ export const EventbriteBanner: React.FC = () => {
                         fontFamily: fonts.display,
                         fontStyle: 'italic',
                         fontWeight: 700,
-                        fontSize: 118,
+                        fontSize: titleSize(screening.title, { max: 118, width: 1200, lines: 2, min: 64 }),
                         lineHeight: 1.05,
                         letterSpacing: '-0.02em',
                         color: colors.cream50,
                         margin: '34px 0 14px',
-                        whiteSpace: 'nowrap',
                     }}
                 >
                     {screening.title}
                 </div>
                 <div style={{ fontStyle: 'italic', fontSize: 36, color: 'rgba(245, 236, 217, 0.75)' }}>
-                    {screening.director} · {screening.year} · cert {screening.certificate}
+                    {credits(screening)}
                 </div>
-                <div style={{ fontSize: 36, color: 'rgba(245, 236, 217, 0.85)', marginTop: 10 }}>
+                {cast && <div style={{ fontSize: 36, color: 'rgba(245, 236, 217, 0.85)', marginTop: 10 }}>
                     <span style={{ fontWeight: 600, fontSize: 26, letterSpacing: capsTracking, textTransform: 'uppercase', color: colors.marquee500, marginRight: 16 }}>
                         Starring
                     </span>
                     <span style={{ fontFamily: fonts.display, fontStyle: 'italic', fontWeight: 700, color: colors.cream50 }}>
-                        {screening.cast.join(' & ')}
+                        {cast}
                     </span>
-                </div>
+                </div>}
             </div>
 
             <div style={{ position: 'absolute', top: 590, left: 820 }}>

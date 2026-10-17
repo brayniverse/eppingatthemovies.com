@@ -9,7 +9,7 @@ import { FilmPoster } from './components/FilmPoster';
 import { IntroPortrait, IntroTitles } from './components/Intro';
 import { MarqueeButton } from './components/MarqueeButton';
 import { TicketCard } from './components/TicketCard';
-import { screening } from './screening';
+import { bookingLabel, starring, useScreening } from './screening';
 import { Soundtrack } from './Soundtrack';
 
 export type ReelProps = {
@@ -17,7 +17,9 @@ export type ReelProps = {
     ctaHint: string;
 };
 
-export const ChristophersReel: React.FC<ReelProps> = ({ ctaHint }) => {
+export const ScreeningReel: React.FC<ReelProps> = ({ ctaHint }) => {
+    const screening = useScreening();
+    const cast = starring(screening);
     const frame = useCurrentFrame();
     const { fps, width } = useVideoConfig();
 
@@ -74,7 +76,7 @@ export const ChristophersReel: React.FC<ReelProps> = ({ ctaHint }) => {
                 </div>
             )}
 
-            {frame >= beats.castIn && frame < beats.castOut + 12 && (
+            {cast && frame >= beats.castIn && frame < beats.castOut + 12 && (
                 <div
                     style={{
                         position: 'absolute',
@@ -107,7 +109,7 @@ export const ChristophersReel: React.FC<ReelProps> = ({ ctaHint }) => {
                             marginTop: 14,
                         }}
                     >
-                        {screening.cast.join(' & ')}
+                        {cast}
                     </div>
                 </div>
             )}
@@ -140,7 +142,7 @@ export const ChristophersReel: React.FC<ReelProps> = ({ ctaHint }) => {
                     }}
                 >
                     <div style={{ transform: `scale(${ctaEnter})` }}>
-                        <MarqueeButton label="Book on Eventbrite" glow={glow} />
+                        <MarqueeButton label={bookingLabel(screening)} glow={glow} />
                     </div>
                     <div
                         style={{

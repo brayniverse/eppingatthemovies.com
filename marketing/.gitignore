@@ -3,3 +3,4 @@ out
 source
 *:Zone.Identifier
 .env
+build

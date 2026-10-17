@@ -63,6 +63,7 @@ it('creates, describes and publishes an event for an approved screening', functi
         'runtime' => 95,
         'director' => 'Paul King',
         'synopsis' => 'A bear arrives in London.',
+        'accompaniment' => 'the Epping Brass Band',
     ]);
 
     app(SyncScreeningToEventbrite::class)($screening);
@@ -81,7 +82,7 @@ it('creates, describes and publishes an event for an approved screening', functi
         ->capacity->toBe(120);
 
     expect(sentToEventbrite('POST', 'events/1001/structured_content/1/')->sole()['modules'][0]['data']['body']['text'])
-        ->toBe('<p>A bear arrives in London.</p><p>Directed by Paul King · 95 minutes</p>');
+        ->toBe('<p>A bear arrives in London.</p><p>Directed by Paul King · 95 minutes</p><p>With live accompaniment by the Epping Brass Band</p><p>Doors open at 7:00pm</p><p>No booking fee</p>');
 
     expect(sentToEventbrite('POST', 'events/1001/ticket_classes/')->map(fn ($request) => $request['ticket_class'])->all())->toBe([
         ['name' => 'Adult', 'capacity' => 120, 'hidden' => false, 'sales_end' => '2027-03-01T19:30:00Z', 'free' => false, 'cost' => 'GBP,700', 'include_fee' => true],

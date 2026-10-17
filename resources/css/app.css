@@ -507,6 +507,25 @@
     }
 }
 
+/* Newsletter editions: email layouts flattened into one column by CleanNewsletterHtml. */
+.newsletter-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+.newsletter-content h1 {
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 1.6em;
+}
+
+.newsletter-content hr {
+    border: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
 /* Rendered Markdown from news posts. */
 .post-content {
     line-height: 1.7;

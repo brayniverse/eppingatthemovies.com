@@ -1,6 +1,6 @@
 import { AbsoluteFill } from 'remotion';
 import { capsTracking, colors, fonts } from '../brand';
-import { screening } from '../screening';
+import { bookingLabel, credits, starring, titleSize, useScreening } from '../screening';
 import { AwningBand } from './AwningBand';
 import { Backdrop } from './Backdrop';
 import { BulbRow } from './BulbRow';
@@ -53,6 +53,9 @@ export const FeedLayout: React.FC<FeedLayoutProps> = ({
     background,
     children,
 }) => {
+    const screening = useScreening();
+    const cast = starring(screening);
+
     const line = (index: number): React.CSSProperties => ({
         opacity: detailsIn[index] ?? 1,
         transform: `translateX(${(1 - (detailsIn[index] ?? 1)) * 40}px)`,
@@ -119,7 +122,7 @@ export const FeedLayout: React.FC<FeedLayoutProps> = ({
                         fontFamily: fonts.display,
                         fontStyle: 'italic',
                         fontWeight: 700,
-                        fontSize: 72,
+                        fontSize: titleSize(screening.title, { max: 72, width: 510, lines: 3, min: 48 }),
                         lineHeight: 1,
                         letterSpacing: '-0.02em',
                         color: colors.cream50,
@@ -129,9 +132,9 @@ export const FeedLayout: React.FC<FeedLayoutProps> = ({
                     {screening.title}
                 </div>
                 <div style={{ ...line(2), fontStyle: 'italic', fontSize: 28, color: 'rgba(245, 236, 217, 0.75)' }}>
-                    {screening.director} · {screening.year} · cert {screening.certificate}
+                    {credits(screening)}
                 </div>
-                <div style={line(3)}>
+                {cast && <div style={line(3)}>
                     <div style={{ fontSize: 26, color: 'rgba(245, 236, 217, 0.8)', marginTop: 22 }}>Starring</div>
                     <div
                         style={{
@@ -143,11 +146,11 @@ export const FeedLayout: React.FC<FeedLayoutProps> = ({
                             color: colors.cream50,
                         }}
                     >
-                        {screening.cast.join(' & ')}
+                        {cast}
                     </div>
-                </div>
+                </div>}
                 <div style={{ marginTop: 34, transform: `scale(${ctaEnter})`, transformOrigin: 'left center' }}>
-                    <MarqueeButton label="Book on Eventbrite" scale={0.6} glow={glow} />
+                    <MarqueeButton label={bookingLabel(screening)} scale={0.6} glow={glow} />
                 </div>
                 <div
                     style={{

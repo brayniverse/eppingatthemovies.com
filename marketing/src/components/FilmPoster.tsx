@@ -1,12 +1,19 @@
-import { Img, staticFile } from 'remotion';
+import { Img } from 'remotion';
 import { colors, fonts, shadows } from '../brand';
 import type { Screening } from '../screening';
+import { largePoster } from '../screening';
+import { BrandPoster } from './BrandPoster';
 
 /**
  * The official film poster as a 2:3 card. A brand band covers the poster's own
- * release strip ("In cinemas now…") with our screening details instead.
+ * release strip ("In cinemas now…") with our screening details instead. Films without a
+ * poster get the typographic brand poster.
  */
-export const FilmPoster: React.FC<{ film: Screening & { posterImage: string }; width: number; zoom?: number }> = ({ film, width, zoom = 1 }) => {
+export const FilmPoster: React.FC<{ film: Screening; width: number; zoom?: number }> = ({ film, width, zoom = 1 }) => {
+    if (!film.posterUrl) {
+        return <BrandPoster film={film} width={width} />;
+    }
+
     const unit = width / 600;
 
     return (
@@ -22,7 +29,7 @@ export const FilmPoster: React.FC<{ film: Screening & { posterImage: string }; w
             }}
         >
             <Img
-                src={staticFile(film.posterImage)}
+                src={largePoster(film.posterUrl)}
                 style={{
                     width: '100%',
                     height: '100%',

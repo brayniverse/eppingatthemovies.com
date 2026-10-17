@@ -1,5 +1,6 @@
 import { staticFile } from 'remotion';
 import { colors, fonts, posterGradient, shadows } from '../brand';
+import { titleSize } from '../screening';
 import type { Screening } from '../screening';
 
 /**
@@ -57,7 +58,7 @@ export const BrandPoster: React.FC<{ film: Screening; width: number }> = ({ film
                 }}
             >
                 <span>Epping at the Movies</span>
-                <span>Cert {film.certificate}</span>
+                {film.certificate && <span>Cert {film.certificate}</span>}
             </div>
             <div
                 style={{
@@ -92,7 +93,7 @@ export const BrandPoster: React.FC<{ film: Screening; width: number }> = ({ film
                     style={{
                         fontFamily: fonts.display,
                         fontWeight: 700,
-                        fontSize: 76 * unit,
+                        fontSize: titleSize(film.title, { max: 76 * unit, width: 504 * unit, lines: 3, min: 40 * unit }),
                         lineHeight: 0.98,
                         letterSpacing: '-0.02em',
                     }}
@@ -108,7 +109,7 @@ export const BrandPoster: React.FC<{ film: Screening; width: number }> = ({ film
                         marginTop: 18 * unit,
                     }}
                 >
-                    {film.director} · {film.year}
+                    {[film.director, film.year].filter(Boolean).join(' · ')}
                 </div>
             </div>
         </div>

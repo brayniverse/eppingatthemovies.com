@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\FilmLookupController;
+use App\Http\Controllers\Admin\NewsletterEditionController;
+use App\Http\Controllers\Admin\NewsletterSyncController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTransitionController;
 use App\Http\Controllers\Admin\RoleController;
@@ -9,15 +11,18 @@ use App\Http\Controllers\Admin\ScreeningController;
 use App\Http\Controllers\Admin\ScreeningEventbriteSyncController;
 use App\Http\Controllers\Admin\ScreeningTransitionController;
 use App\Http\Controllers\Admin\SponsorController;
+use App\Http\Controllers\Admin\SponsorEnquiryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\UserInvitationController;
 use App\Http\Controllers\Admin\VenueController;
 use App\Http\Controllers\Admin\VolunteerApplicationController;
 use App\Http\Controllers\Admin\VolunteerController;
 use App\Http\Controllers\Admin\VolunteerRoleController;
+use App\Models\NewsletterEdition;
 use App\Models\Post;
 use App\Models\Screening;
 use App\Models\Sponsor;
+use App\Models\SponsorEnquiry;
 use App\Models\User;
 use App\Models\Venue;
 use App\Models\VolunteerApplication;
@@ -50,6 +55,10 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::delete('news/{post}', [PostController::class, 'destroy'])->name('news.destroy')->can('delete', 'post');
     Route::post('news/{post}/transitions/{transition}', [PostTransitionController::class, 'store'])->name('news.transitions.store')->can('transition', ['post', 'transition']);
 
+    Route::get('newsletter', [NewsletterEditionController::class, 'index'])->name('newsletter.index')->can('viewAny', NewsletterEdition::class);
+    Route::post('newsletter/sync', [NewsletterSyncController::class, 'store'])->name('newsletter.sync.store')->can('sync', NewsletterEdition::class);
+    Route::put('newsletter/{edition}', [NewsletterEditionController::class, 'update'])->name('newsletter.update')->can('update', 'edition');
+
     Route::get('volunteers', [VolunteerController::class, 'index'])->name('volunteers.index')->can('manageMembers', VolunteerRole::class);
     Route::get('volunteers/{volunteerRole}', [VolunteerController::class, 'show'])->name('volunteers.show')->can('manageMembers', 'volunteerRole');
     Route::post('volunteers/{volunteerRole}/members', [VolunteerController::class, 'storeMember'])->name('volunteers.members.store')->can('manageMembers', 'volunteerRole');
@@ -59,6 +68,11 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('applications/{application}', [VolunteerApplicationController::class, 'show'])->name('applications.show')->can('view', 'application');
     Route::post('applications/{application}/approve', [VolunteerApplicationController::class, 'approve'])->name('applications.approve')->can('decide', 'application');
     Route::post('applications/{application}/decline', [VolunteerApplicationController::class, 'decline'])->name('applications.decline')->can('decide', 'application');
+
+    Route::get('sponsor-enquiries', [SponsorEnquiryController::class, 'index'])->name('sponsor-enquiries.index')->can('viewAny', SponsorEnquiry::class);
+    Route::get('sponsor-enquiries/{enquiry}', [SponsorEnquiryController::class, 'show'])->name('sponsor-enquiries.show')->can('view', 'enquiry');
+    Route::put('sponsor-enquiries/{enquiry}', [SponsorEnquiryController::class, 'update'])->name('sponsor-enquiries.update')->can('update', 'enquiry');
+    Route::delete('sponsor-enquiries/{enquiry}', [SponsorEnquiryController::class, 'destroy'])->name('sponsor-enquiries.destroy')->can('delete', 'enquiry');
 
     Route::get('volunteer-roles', [VolunteerRoleController::class, 'index'])->name('volunteer-roles.index')->can('viewAny', VolunteerRole::class);
     Route::get('volunteer-roles/create', [VolunteerRoleController::class, 'create'])->name('volunteer-roles.create')->can('create', VolunteerRole::class);

@@ -4,7 +4,7 @@ import { Intertitle } from '../components/Intertitle';
 import {  shots } from './beats';
 import type {ShotId} from './beats';
 import { clips } from './clips';
-import { event } from './event';
+import { useScreening } from '../screening';
 
 /** Each shot fades up from black over a few frames, like a splice. */
 const SpliceIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -14,6 +14,7 @@ const SpliceIn: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 const Card: React.FC<{ id: ShotId; width: number; height: number }> = ({ id, width, height }) => {
+    const event = useScreening();
     const size = { width, height };
 
     switch (id) {

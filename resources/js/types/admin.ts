@@ -32,9 +32,11 @@ export type ScreeningFormValues = {
     tmdb_id: number | null;
     imdb_id: string | null;
     starts_at: string | null;
+    doors_open_minutes_before: number | null;
     venue_id: number | null;
     adult_price: string | null;
     child_price: string | null;
+    price_note: string | null;
     capacity: number | null;
     visible_after: string | null;
     director: string | null;
@@ -43,6 +45,7 @@ export type ScreeningFormValues = {
     certificate: string | null;
     synopsis: string | null;
     cast: string | null;
+    accompaniment: string | null;
     poster_url: string | null;
     backdrop_url: string | null;
 };
@@ -50,6 +53,13 @@ export type ScreeningFormValues = {
 export type VenueOption = {
     id: number;
     name: string;
+};
+
+export type NewsletterEditionSummary = {
+    slug: string;
+    subject: string;
+    preview_text: string | null;
+    date: string;
 };
 
 export type PostSummary = {

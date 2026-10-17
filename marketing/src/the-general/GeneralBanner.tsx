@@ -6,13 +6,14 @@ import { BulbRow } from '../components/BulbRow';
 import { TicketCard } from '../components/TicketCard';
 import { Wordmark } from '../components/Wordmark';
 import { stills } from './clips';
-import { event } from './event';
+import { useScreening } from '../screening';
 import { StillScreen } from './StillScreen';
 
 /**
  * 2:1 Eventbrite event image. It lives on the booking page, so there's no call to action.
  */
 export const GeneralBanner: React.FC = () => {
+    const event = useScreening();
     return (
         <AbsoluteFill style={{ fontFamily: fonts.body }}>
             <Backdrop />

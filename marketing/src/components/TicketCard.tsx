@@ -19,8 +19,8 @@ export const TicketCard: React.FC<{
 
     const rows: { icon: IconName; head: string; sub: string }[] = [
         { icon: 'calendar', head: film.dateLong, sub: `Doors ${film.doorsTime} · Film ${film.filmTime}` },
-        { icon: 'mapPin', head: film.venue, sub: film.address },
-        { icon: 'ticket', head: `${film.price} tickets`, sub: film.priceNote },
+        { icon: 'mapPin', head: film.venue, sub: film.address ?? 'Epping' },
+        { icon: 'ticket', head: film.price ? `${film.price} tickets` : 'Prices to follow', sub: film.priceNote },
     ];
 
     return (

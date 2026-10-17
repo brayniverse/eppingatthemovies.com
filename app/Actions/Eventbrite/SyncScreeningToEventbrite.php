@@ -126,6 +126,9 @@ class SyncScreeningToEventbrite
             $screening->synopsis,
             $facts !== [] ? implode(' · ', $facts) : null,
             $screening->cast ? 'Starring '.implode(', ', $screening->cast) : null,
+            $screening->accompaniment ? "With live accompaniment by {$screening->accompaniment}" : null,
+            $screening->doors_open_at ? 'Doors open at '.$screening->doors_open_at->setTimezone(config('app.display_timezone'))->format('g:ia') : null,
+            $screening->display_price_note,
         ])
             ->filter()
             ->whenEmpty(fn (Collection $paragraphs) => $paragraphs->push($screening->title))

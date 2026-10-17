@@ -8,6 +8,7 @@ export type ScreeningData = {
     certificate: string | null;
     synopsis: string | null;
     cast: string[];
+    accompaniment: string | null;
     posterUrl: string | null;
     backdropUrl: string | null;
     date: string;
@@ -18,6 +19,7 @@ export type ScreeningData = {
     doorsTime: string;
     adultPrice: string;
     childPrice: string | null;
+    priceNote: string;
     location: string | null;
     address: string | null;
     eventbriteUrl: string | null;

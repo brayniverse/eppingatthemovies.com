@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Screening extends Model
@@ -63,9 +64,11 @@ class Screening extends Model
         'imdb_id',
         'tmdb_id',
         'starts_at',
+        'doors_open_minutes_before',
         'venue_id',
         'adult_price',
         'child_price',
+        'price_note',
         'capacity',
         'visible_after',
         'title',
@@ -75,6 +78,7 @@ class Screening extends Model
         'certificate',
         'synopsis',
         'cast',
+        'accompaniment',
         'poster_url',
         'backdrop_url',
     ];
@@ -88,9 +92,11 @@ class Screening extends Model
         'status',
         'title',
         'starts_at',
+        'doors_open_minutes_before',
         'venue_id',
         'adult_price',
         'child_price',
+        'price_note',
         'capacity',
         'visible_after',
         'director',
@@ -99,8 +105,14 @@ class Screening extends Model
         'certificate',
         'synopsis',
         'cast',
+        'accompaniment',
         'backdrop_url',
     ];
+
+    /**
+     * The note shown beside the price when a screening has none of its own.
+     */
+    public const string DEFAULT_PRICE_NOTE = 'No booking fee';
 
     protected static function booted(): void
     {
@@ -121,6 +133,7 @@ class Screening extends Model
     {
         return [
             'starts_at' => 'datetime',
+            'doors_open_minutes_before' => 'integer',
             'adult_price' => 'integer',
             'child_price' => 'integer',
             'capacity' => 'integer',
@@ -154,6 +167,26 @@ class Screening extends Model
     protected function ticketCapacity(): Attribute
     {
         return Attribute::get(fn () => $this->capacity ?? $this->venue?->capacity);
+    }
+
+    /**
+     * Get when doors open, or null while the screening has no date.
+     *
+     * @return Attribute<Carbon|null, never>
+     */
+    protected function doorsOpenAt(): Attribute
+    {
+        return Attribute::get(fn () => $this->starts_at?->copy()->subMinutes($this->doors_open_minutes_before ?? 30));
+    }
+
+    /**
+     * Get the note shown beside the price: the screening's own, or else the default.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function displayPriceNote(): Attribute
+    {
+        return Attribute::get(fn () => $this->price_note ?? self::DEFAULT_PRICE_NOTE);
     }
 
     /**

@@ -10,7 +10,7 @@ import {
 } from '@/components/screening-details';
 import Seo from '@/components/seo';
 import { availabilityLabels, canBook } from '@/lib/screenings';
-import { whatsOn } from '@/routes';
+import { visit, whatsOn } from '@/routes';
 import { index } from '@/routes/films';
 import type { ScreeningData } from '@/types';
 
@@ -234,6 +234,16 @@ export default function FilmShow({ film, seo, upcomingFilms }: Props) {
                     )}
                     <div style={{ margin: '32px 0' }}>
                         <KeyFacts inverse={false} film={film} />
+                        <Link
+                            href={visit()}
+                            style={{
+                                ...linkStyle,
+                                display: 'inline-block',
+                                marginTop: 16,
+                            }}
+                        >
+                            Getting here →
+                        </Link>
                     </div>
                     <Booking film={film} />
                 </div>

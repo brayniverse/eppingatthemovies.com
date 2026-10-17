@@ -14,6 +14,9 @@ createInertiaApp({
         switch (true) {
             case name === 'welcome':
             case name === 'whats-on':
+            case name === 'about':
+            case name === 'faq':
+            case name === 'visit':
             case name.startsWith('films/'):
             case name.startsWith('news/'):
             case name.startsWith('volunteer/'):

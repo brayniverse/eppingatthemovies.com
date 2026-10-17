@@ -74,23 +74,29 @@ it('uses the signed-in user rather than the submitted email', function () {
     $this->assertDatabaseMissing('users', ['email' => 'other@example.com']);
 });
 
-it('refuses a second pending application for the same role', function () {
-    $role = VolunteerRole::factory()->create(['title' => 'Usher']);
-    $application = VolunteerApplication::factory()->for($role)->create();
+it('silently skips roles the person already has a pending application for', function () {
+    [$usher, $bar] = VolunteerRole::factory()->count(2)->create();
+    $application = VolunteerApplication::factory()->for($usher)->create();
 
-    $this->post(route('volunteer.store'), ['name' => 'Ada', 'email' => $application->user->email, 'roles' => [$role->id]])
-        ->assertSessionHasErrors(['roles' => "There's already an application for Usher with this email address."]);
+    $this->post(route('volunteer.store'), ['name' => 'Ada', 'email' => $application->user->email, 'roles' => [$usher->id, $bar->id]])
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('volunteer_application_submitted', true);
 
-    expect(VolunteerApplication::count())->toBe(1);
+    expect($usher->applications()->count())->toBe(1)
+        ->and($bar->applications()->count())->toBe(1);
 });
 
-it('refuses an application from someone already in the role', function () {
-    $role = VolunteerRole::factory()->create(['title' => 'Usher']);
+it('silently does nothing when the person already has every chosen role', function () {
+    $role = VolunteerRole::factory()->create();
     $member = User::factory()->create();
     $role->members()->attach($member);
 
     $this->post(route('volunteer.store'), ['name' => 'Ada', 'email' => $member->email, 'roles' => [$role->id]])
-        ->assertSessionHasErrors(['roles' => 'This email address is already a Usher volunteer.']);
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('volunteer_application_submitted', true);
+
+    expect(VolunteerApplication::count())->toBe(0);
+    Notification::assertNothingSent();
 });
 
 it('rejects roles that are not taking applications', function () {

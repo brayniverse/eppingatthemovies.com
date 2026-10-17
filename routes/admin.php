@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\PostTransitionController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ScreeningController;
+use App\Http\Controllers\Admin\ScreeningEventbriteSyncController;
 use App\Http\Controllers\Admin\ScreeningTransitionController;
 use App\Http\Controllers\Admin\SponsorController;
 use App\Http\Controllers\Admin\UserController;
@@ -36,6 +37,7 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::get('programme/{screening}/edit', [ScreeningController::class, 'edit'])->name('programme.edit')->can('update', 'screening');
     Route::put('programme/{screening}', [ScreeningController::class, 'update'])->name('programme.update')->can('update', 'screening');
     Route::delete('programme/{screening}', [ScreeningController::class, 'destroy'])->name('programme.destroy')->can('delete', 'screening');
+    Route::post('programme/{screening}/eventbrite-sync', [ScreeningEventbriteSyncController::class, 'store'])->name('programme.eventbrite-sync.store')->can('update', 'screening');
     Route::post('programme/{screening}/transitions/{transition}', [ScreeningTransitionController::class, 'store'])->name('programme.transitions.store')->can('transition', ['screening', 'transition']);
 
     Route::get('news', [PostController::class, 'index'])->name('news.index')->can('viewAny', Post::class);

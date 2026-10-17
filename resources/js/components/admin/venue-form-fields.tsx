@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 export type VenueFormDefaults = {
     name: string;
     address: string | null;
+    capacity: number | null;
     notes: string | null;
 };
 
@@ -42,6 +43,24 @@ export default function VenueFormFields({
                     Shown on the public website.
                 </p>
                 <InputError message={errors.address} />
+            </div>
+
+            <div className="grid gap-2">
+                <Label htmlFor="capacity">Capacity</Label>
+                <Input
+                    id="capacity"
+                    name="capacity"
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    defaultValue={defaults.capacity ?? ''}
+                    required
+                />
+                <p className="text-sm text-muted-foreground">
+                    The number of tickets sold for each screening, unless the
+                    screening sets its own.
+                </p>
+                <InputError message={errors.capacity} />
             </div>
 
             <div className="grid gap-2">

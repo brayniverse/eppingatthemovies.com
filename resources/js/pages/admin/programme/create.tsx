@@ -13,6 +13,7 @@ const emptyScreening: ScreeningFormValues = {
     venue_id: null,
     adult_price: null,
     child_price: null,
+    capacity: null,
     visible_after: null,
     director: null,
     year: null,
@@ -22,7 +23,6 @@ const emptyScreening: ScreeningFormValues = {
     cast: null,
     poster_url: null,
     backdrop_url: null,
-    eventbrite_url: null,
 };
 
 export default function CreateScreening({ venues }: { venues: VenueOption[] }) {

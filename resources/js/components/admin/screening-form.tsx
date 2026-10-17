@@ -241,22 +241,26 @@ export default function ScreeningForm({
                         name="child_price"
                         label="Child price (£)"
                         error={form.errors.child_price}
-                        hint="Leave blank if the film is not suitable for children."
+                        hint="Leave blank if there are no child tickets."
                     >
                         {input('child_price', {
                             type: 'number',
                             step: '0.01',
-                            min: '0',
+                            min: '0.01',
                         })}
                     </Field>
                 </div>
                 <Field
-                    name="eventbrite_url"
-                    label="Eventbrite link"
-                    error={form.errors.eventbrite_url}
-                    hint="Optional. Add it once tickets are on sale."
+                    name="capacity"
+                    label="Capacity"
+                    error={form.errors.capacity}
+                    hint="Leave blank to use the venue's capacity. Adult and child tickets share it."
                 >
-                    {input('eventbrite_url', { type: 'url' })}
+                    {input('capacity', {
+                        type: 'number',
+                        inputMode: 'numeric',
+                        min: '1',
+                    })}
                 </Field>
             </section>
 

@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use App\Concerns\HasPublishingWorkflow;
+use App\Enums\EventbriteSyncStatus;
 use App\Enums\Permission;
+use App\Enums\PublishingStatus;
+use App\Jobs\SyncEventbriteEvent;
+use App\Services\EventbriteService;
 use Database\Factories\ScreeningFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,6 +43,7 @@ class Screening extends Model
             'starts_at' => 'a date and time',
             'venue_id' => 'a venue',
             'adult_price' => 'an adult price',
+            'ticket_capacity' => 'a capacity',
         ];
     }
 
@@ -58,6 +64,7 @@ class Screening extends Model
         'venue_id',
         'adult_price',
         'child_price',
+        'capacity',
         'visible_after',
         'title',
         'director',
@@ -68,8 +75,39 @@ class Screening extends Model
         'cast',
         'poster_url',
         'backdrop_url',
-        'eventbrite_url',
     ];
+
+    /**
+     * The details copied to the screening's Eventbrite event, so changing one needs a sync.
+     *
+     * @var list<string>
+     */
+    private const array EVENTBRITE_DETAILS = [
+        'status',
+        'title',
+        'starts_at',
+        'venue_id',
+        'adult_price',
+        'child_price',
+        'capacity',
+        'visible_after',
+        'director',
+        'year',
+        'runtime',
+        'certificate',
+        'synopsis',
+        'cast',
+        'backdrop_url',
+    ];
+
+    protected static function booted(): void
+    {
+        static::updated(function (Screening $screening) {
+            if ($screening->wasChanged(self::EVENTBRITE_DETAILS)) {
+                $screening->queueEventbriteSync();
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -77,9 +115,14 @@ class Screening extends Model
             'starts_at' => 'datetime',
             'adult_price' => 'integer',
             'child_price' => 'integer',
+            'capacity' => 'integer',
             'year' => 'integer',
             'runtime' => 'integer',
             'cast' => 'array',
+            'eventbrite_ticket_classes' => 'array',
+            'eventbrite_published_at' => 'datetime',
+            'eventbrite_sync_status' => EventbriteSyncStatus::class,
+            'eventbrite_synced_at' => 'datetime',
         ];
     }
 
@@ -91,6 +134,41 @@ class Screening extends Model
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withTrashed();
+    }
+
+    /**
+     * Get the number of tickets on sale: the screening's own capacity, or else its venue's.
+     *
+     * @return Attribute<int|null, never>
+     */
+    protected function ticketCapacity(): Attribute
+    {
+        return Attribute::get(fn () => $this->capacity ?? $this->venue?->capacity);
+    }
+
+    /**
+     * Determine whether the screening has, or should now have, an Eventbrite event.
+     *
+     * Events are created once a screening is approved, and never for screenings already over.
+     */
+    public function shouldSyncToEventbrite(): bool
+    {
+        return $this->eventbrite_event_id !== null
+            || ($this->status === PublishingStatus::Approved && $this->starts_at?->isFuture());
+    }
+
+    /**
+     * Queue a sync of the screening's details and status to its Eventbrite event.
+     */
+    public function queueEventbriteSync(): void
+    {
+        if (! EventbriteService::isConfigured() || ! $this->shouldSyncToEventbrite()) {
+            return;
+        }
+
+        $this->forceFill(['eventbrite_sync_status' => EventbriteSyncStatus::Pending, 'eventbrite_sync_error' => null])->saveQuietly();
+
+        SyncEventbriteEvent::dispatch($this)->afterCommit();
     }
 
     public function scopeUpcoming(Builder $query): void

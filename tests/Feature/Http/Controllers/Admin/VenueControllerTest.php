@@ -43,11 +43,12 @@ describe('store', function () {
             ->post(route('admin.venues.store'), [
                 'name' => 'Town Hall',
                 'address' => "High Street\nCM16 4BL",
+                'capacity' => '80',
                 'notes' => 'Key from reception',
             ])
             ->assertRedirect(route('admin.venues.index'));
 
-        $this->assertDatabaseHas('venues', ['name' => 'Town Hall', 'notes' => 'Key from reception']);
+        $this->assertDatabaseHas('venues', ['name' => 'Town Hall', 'capacity' => 80, 'notes' => 'Key from reception']);
     });
 
     it('rejects a duplicate name, including an archived venue', function () {
@@ -63,6 +64,12 @@ describe('store', function () {
             ->post(route('admin.venues.store'), ['name' => 'Town Hall'])
             ->assertSessionHasErrors(['address' => 'The address field is required.']);
     });
+
+    it('requires a capacity of at least one', function () {
+        $this->actingAs(userWithPermissions(Permission::VenuesManage))
+            ->post(route('admin.venues.store'), ['name' => 'Town Hall', 'address' => 'High Street', 'capacity' => '0'])
+            ->assertSessionHasErrors(['capacity' => 'The capacity field must be at least 1.']);
+    });
 });
 
 describe('update', function () {
@@ -70,7 +77,7 @@ describe('update', function () {
         $venue = Venue::factory()->archived()->create();
 
         $this->actingAs(userWithPermissions(Permission::VenuesManage))
-            ->put(route('admin.venues.update', $venue), ['name' => 'Renamed', 'address' => 'Somewhere'])
+            ->put(route('admin.venues.update', $venue), ['name' => 'Renamed', 'address' => 'Somewhere', 'capacity' => 80])
             ->assertRedirect(route('admin.venues.index', ['archived' => 1]));
 
         expect($venue->fresh()->name)->toBe('Renamed');
@@ -80,7 +87,7 @@ describe('update', function () {
         $venue = Venue::factory()->create(['name' => 'Town Hall']);
 
         $this->actingAs(userWithPermissions(Permission::VenuesManage))
-            ->put(route('admin.venues.update', $venue), ['name' => 'Town Hall', 'address' => 'Somewhere'])
+            ->put(route('admin.venues.update', $venue), ['name' => 'Town Hall', 'address' => 'Somewhere', 'capacity' => 80])
             ->assertSessionHasNoErrors();
     });
 });

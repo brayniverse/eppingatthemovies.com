@@ -18,6 +18,7 @@ export default function CreateVenue() {
                                 defaults={{
                                     name: '',
                                     address: null,
+                                    capacity: null,
                                     notes: null,
                                 }}
                                 errors={errors}

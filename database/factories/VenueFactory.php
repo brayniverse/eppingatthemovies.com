@@ -20,6 +20,7 @@ class VenueFactory extends Factory
         return [
             'name' => fake()->unique()->company().' Hall',
             'address' => fake()->streetAddress()."\n".fake()->postcode(),
+            'capacity' => 120,
             'notes' => null,
         ];
     }

@@ -38,7 +38,7 @@ it('refuses to submit a draft that is missing details', function () {
     $screening = Screening::factory()->bareDraft()->create();
 
     expect(fn () => app(TransitionPublishable::class)($screening, PublishingTransition::Submit, userWithPermissions(Permission::ProgrammeEdit)))
-        ->toThrow(ValidationException::class, 'Add a date and time, a venue and an adult price first.');
+        ->toThrow(ValidationException::class, 'Add a date and time, a venue, an adult price and a capacity first.');
 
     expect($screening->fresh()->status)->toBe(PublishingStatus::Draft);
     $this->assertDatabaseCount('publishing_reviews', 0);

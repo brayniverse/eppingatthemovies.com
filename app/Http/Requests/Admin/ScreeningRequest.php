@@ -5,11 +5,14 @@ namespace App\Http\Requests\Admin;
 use App\Enums\PublishingStatus;
 use App\Models\Screening;
 use App\Models\Venue;
+use App\Services\EventbriteService;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ScreeningRequest extends FormRequest
 {
@@ -38,7 +41,8 @@ class ScreeningRequest extends FormRequest
                     ->when($screening?->venue_id, fn (Builder $query, int $currentVenueId) => $query->orWhere('id', $currentVenueId))),
             ],
             'adult_price' => [$requiredOnceSubmitted, 'nullable', 'decimal:0,2', 'min:0', 'max:1000'],
-            'child_price' => ['nullable', 'decimal:0,2', 'min:0', 'max:1000'],
+            'child_price' => ['nullable', 'decimal:0,2', 'min:0.01', 'max:1000'],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'visible_after' => ['nullable', 'date'],
             'director' => ['nullable', 'string', 'max:255'],
             'year' => ['nullable', 'integer', 'min:1888', 'max:2100'],
@@ -48,7 +52,6 @@ class ScreeningRequest extends FormRequest
             'cast' => ['nullable', 'string', 'max:1000'],
             'poster_url' => ['nullable', 'url', 'max:500'],
             'backdrop_url' => ['nullable', 'url', 'max:500'],
-            'eventbrite_url' => ['nullable', 'url', 'max:500'],
         ];
     }
 
@@ -61,6 +64,43 @@ class ScreeningRequest extends FormRequest
     {
         return [
             'venue_id.exists' => 'Choose an active venue.',
+            'child_price.min' => 'Leave the child price blank if there are no child tickets.',
+        ];
+    }
+
+    /**
+     * Get the "after" validation callables for the request.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $screening = $this->route('screening');
+
+                if (! $screening instanceof Screening || $screening->eventbrite_event_id === null || $validator->errors()->isNotEmpty() || ! EventbriteService::isConfigured()) {
+                    return;
+                }
+
+                $capacity = filled($this->input('capacity'))
+                    ? (int) $this->input('capacity')
+                    : Venue::withTrashed()->find($this->input('venue_id'))?->capacity;
+
+                if ($capacity === null || $capacity === $screening->ticket_capacity) {
+                    return;
+                }
+
+                try {
+                    $ticketsSold = app(EventbriteService::class)->ticketsSold($screening->eventbrite_event_id);
+                } catch (RequestException) {
+                    return;
+                }
+
+                if ($capacity < $ticketsSold) {
+                    $validator->errors()->add('capacity', "{$ticketsSold} tickets have already been sold, so the capacity can't be lower than that.");
+                }
+            },
         ];
     }
 

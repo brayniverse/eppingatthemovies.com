@@ -12,6 +12,34 @@ use Inertia\Response;
 class FilmController extends Controller
 {
     /**
+     * List every announced screening still to come.
+     */
+    public function upcoming(): Response
+    {
+        return Inertia::render('whats-on', [
+            'films' => Screening::with('venue')->visible()->upcoming()->get()->map(fn (Screening $screening) => self::summary($screening)),
+        ]);
+    }
+
+    /**
+     * List the films we have shown, most recent first.
+     */
+    public function index(): Response
+    {
+        $films = Screening::with('venue')
+            ->visible()
+            ->where('status', PublishingStatus::Approved)
+            ->where('starts_at', '<', now())
+            ->orderByDesc('starts_at')
+            ->paginate(24)
+            ->through(fn (Screening $screening) => self::summary($screening));
+
+        return Inertia::render('films/index', [
+            'films' => $films,
+        ]);
+    }
+
+    /**
      * Show a published screening. Past and cancelled screenings keep their page so it can go on
      * being found in search.
      */
@@ -58,6 +86,7 @@ class FilmController extends Controller
             'backdropUrl' => $screening->backdrop_url,
             'date' => $startsAt->format('l j F'),
             'dateWithYear' => $startsAt->format('l j F Y'),
+            'month' => $startsAt->format('F Y'),
             'dateShort' => [
                 'day' => $startsAt->format('D'),
                 'num' => $startsAt->format('j'),

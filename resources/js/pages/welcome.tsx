@@ -30,7 +30,7 @@ import EventbriteCheckoutLink from '@/components/eventbrite-checkout-link';
 import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
 import { availabilityLabels, canBook } from '@/lib/screenings';
-import { dashboard } from '@/routes';
+import { dashboard, whatsOn } from '@/routes';
 import { show as filmShow } from '@/routes/films';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
 import { create as volunteerCreate } from '@/routes/volunteer';
@@ -614,6 +614,11 @@ function ComingUpSection({ upcomingFilms }: { upcomingFilms: ScreeningData[] }) 
                         More screenings coming soon — follow us on social media for announcements.
                     </p>
                 )}
+                <p style={{ marginTop: 'var(--s-6)', marginBottom: 0 }}>
+                    <Link href={whatsOn()} style={{ color: 'var(--plum-600)', fontWeight: 600, textDecoration: 'none' }}>
+                        See the full programme →
+                    </Link>
+                </p>
             </div>
         </section>
     );

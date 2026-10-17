@@ -16,6 +16,8 @@ class PreventIndexing
      */
     public const array INDEXABLE_ROUTES = [
         'home',
+        'whats-on',
+        'films.index',
         'films.show',
         'news.index',
         'news.show',

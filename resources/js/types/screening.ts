@@ -12,6 +12,7 @@ export type ScreeningData = {
     backdropUrl: string | null;
     date: string;
     dateWithYear: string;
+    month: string;
     dateShort: { day: string; num: string; mon: string };
     time: string;
     doorsTime: string;

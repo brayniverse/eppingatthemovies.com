@@ -10,6 +10,8 @@ it('lists the public pages and published posts', function () {
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml')
         ->assertSee('<loc>'.route('home').'</loc>', false)
+        ->assertSee('<loc>'.route('whats-on').'</loc>', false)
+        ->assertSee('<loc>'.route('films.index').'</loc>', false)
         ->assertSee('<loc>'.route('news.index').'</loc>', false)
         ->assertSee('<loc>'.route('volunteer.create').'</loc>', false)
         ->assertSee('<loc>'.route('news.show', 'summer-season').'</loc>', false)

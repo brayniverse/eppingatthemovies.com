@@ -1,4 +1,7 @@
+import { Link } from '@inertiajs/react';
 import { Banknote, Calendar, MapPin } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { show } from '@/routes/films';
 import type { ScreeningData } from '@/types';
 
 const FALLBACK_GRADIENT =
@@ -236,5 +239,65 @@ export function KeyFacts({
                 </li>
             ))}
         </ul>
+    );
+}
+
+/**
+ * A poster and title linking to the film's page, for grids of screenings.
+ */
+export function FilmCard({
+    film,
+    caption,
+}: {
+    film: ScreeningData;
+    caption: string;
+}) {
+    return (
+        <Link
+            href={show(film.slug)}
+            style={{ color: 'inherit', textDecoration: 'none' }}
+        >
+            <FilmPoster film={film} />
+            <div
+                style={{
+                    fontFamily: 'var(--font-ui)',
+                    fontSize: 13,
+                    fontWeight: 700,
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: 'var(--plum-600)',
+                    marginTop: 12,
+                }}
+            >
+                {caption}
+            </div>
+            <div
+                style={{
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 700,
+                    fontSize: 20,
+                    marginTop: 4,
+                }}
+            >
+                {film.title}
+            </div>
+        </Link>
+    );
+}
+
+/**
+ * A responsive grid for film cards.
+ */
+export function FilmGrid({ children }: { children: ReactNode }) {
+    return (
+        <div
+            style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
+                gap: 24,
+            }}
+        >
+            {children}
+        </div>
     );
 }

@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import SponsorController from '@/actions/App/Http/Controllers/SponsorController';
+import { ErrorSummary, Field, fieldStyle } from '@/components/public-form';
 import PublicLayout from '@/components/public-layout';
 import Seo from '@/components/seo';
 import SponsorCard from '@/components/sponsor-card';
@@ -19,28 +20,6 @@ const headingStyle = {
     fontSize: 'clamp(1.5rem, 3vw, 2rem)',
     margin: '48px 0 16px',
 };
-
-const fieldStyle = {
-    width: '100%',
-    padding: '10px 12px',
-    borderRadius: 8,
-    border: '1px solid rgba(0,0,0,.2)',
-    background: 'white',
-    font: 'inherit',
-};
-
-const labelStyle = { display: 'grid', gap: 6, fontWeight: 600 } as const;
-
-function Error({ message }: { message?: string }) {
-    return message ? (
-        <p
-            role="alert"
-            style={{ color: '#b42318', margin: 0, fontWeight: 400 }}
-        >
-            {message}
-        </p>
-    ) : null;
-}
 
 export default function SponsorPage({
     sponsors,
@@ -134,64 +113,97 @@ export default function SponsorPage({
 
                         <Form
                             {...SponsorController.store.form()}
-                            style={{ display: 'grid', gap: 24 }}
+                            noValidate
+                            style={{ display: 'grid', gap: 28 }}
                         >
                             {({ processing, errors }) => (
                                 <>
-                                    <label style={labelStyle}>
-                                        Your name
-                                        <input
-                                            name="name"
-                                            autoComplete="name"
-                                            required
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.name} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Business or organisation (optional)
-                                        <input
-                                            name="organisation"
-                                            autoComplete="organization"
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.organisation} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Email address
-                                        <input
-                                            name="email"
-                                            type="email"
-                                            autoComplete="email"
-                                            required
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.email} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Phone number (optional)
-                                        <input
-                                            name="phone"
-                                            type="tel"
-                                            autoComplete="tel"
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.phone} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        How would you like to help?
-                                        <textarea
-                                            name="message"
-                                            rows={5}
-                                            required
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.message} />
-                                    </label>
+                                    <ErrorSummary
+                                        errors={errors}
+                                        fields={{
+                                            name: 'name',
+                                            organisation: 'organisation',
+                                            email: 'email',
+                                            phone: 'phone',
+                                            message: 'message',
+                                        }}
+                                    />
+                                    <Field
+                                        id="name"
+                                        label="Your name"
+                                        required
+                                        error={errors.name}
+                                    >
+                                        {(input) => (
+                                            <input
+                                                {...input}
+                                                name="name"
+                                                autoComplete="name"
+                                                style={fieldStyle}
+                                            />
+                                        )}
+                                    </Field>
+                                    <Field
+                                        id="organisation"
+                                        label="Business or organisation"
+                                        error={errors.organisation}
+                                    >
+                                        {(input) => (
+                                            <input
+                                                {...input}
+                                                name="organisation"
+                                                autoComplete="organization"
+                                                style={fieldStyle}
+                                            />
+                                        )}
+                                    </Field>
+                                    <Field
+                                        id="email"
+                                        label="Email address"
+                                        required
+                                        error={errors.email}
+                                    >
+                                        {(input) => (
+                                            <input
+                                                {...input}
+                                                name="email"
+                                                type="email"
+                                                autoComplete="email"
+                                                spellCheck={false}
+                                                style={fieldStyle}
+                                            />
+                                        )}
+                                    </Field>
+                                    <Field
+                                        id="phone"
+                                        label="Phone number"
+                                        error={errors.phone}
+                                    >
+                                        {(input) => (
+                                            <input
+                                                {...input}
+                                                name="phone"
+                                                type="tel"
+                                                autoComplete="tel"
+                                                style={fieldStyle}
+                                            />
+                                        )}
+                                    </Field>
+                                    <Field
+                                        id="message"
+                                        label="How would you like to help?"
+                                        required
+                                        error={errors.message}
+                                    >
+                                        {(input) => (
+                                            <textarea
+                                                {...input}
+                                                name="message"
+                                                rows={6}
+                                                style={fieldStyle}
+                                            />
+                                        )}
+                                    </Field>
 
                                     {/* Hidden from people; bots that fill it in are ignored. */}
                                     <div
@@ -218,7 +230,9 @@ export default function SponsorPage({
                                         disabled={processing}
                                         style={{ justifySelf: 'start' }}
                                     >
-                                        Send my enquiry
+                                        {processing
+                                            ? 'Sending…'
+                                            : 'Send my enquiry'}
                                     </button>
                                 </>
                             )}

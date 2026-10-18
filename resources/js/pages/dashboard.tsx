@@ -1,12 +1,10 @@
-import { Form, Head, Link } from '@inertiajs/react';
-import { CalendarDays, ExternalLink, MapPin, Ticket } from 'lucide-react';
-import Heading from '@/components/heading';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Spinner } from '@/components/ui/spinner';
-import { dashboard, home } from '@/routes';
+import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import { CalendarDays, MapPin, Ticket } from 'lucide-react';
+import PublicLayout from '@/components/public-layout';
+import { logout, whatsOn } from '@/routes';
+import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
+import type { AdminSection } from '@/types/admin';
 
 type Booking = {
     id: number;
@@ -27,55 +25,105 @@ type Props = {
     pastBookings: Booking[];
 };
 
+const sectionHeadingStyle = {
+    fontFamily: 'var(--font-display)',
+    fontWeight: 700,
+    fontSize: 'clamp(1.5rem, 3vw, 2rem)',
+    margin: '48px 0 8px',
+} as const;
+
+const factStyle = {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 10,
+    margin: 0,
+} as const;
+
 function BookingCard({ booking }: { booking: Booking }) {
     const tickets = booking.tickets
         .map((ticket) => `${ticket.quantity} × ${ticket.name}`)
         .join(', ');
 
     return (
-        <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
-                <CardTitle className="text-lg">{booking.title}</CardTitle>
-                {booking.status !== 'confirmed' && (
-                    <Badge variant="secondary">{booking.status_label}</Badge>
-                )}
-            </CardHeader>
-            <CardContent className="space-y-2 text-base">
-                {booking.starts_at && (
-                    <p className="flex items-center gap-2">
-                        <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
-                        {booking.starts_at}
-                    </p>
-                )}
-                {booking.venue && (
-                    <p className="flex items-center gap-2">
-                        <MapPin className="size-4 shrink-0 text-muted-foreground" />
-                        {booking.venue}
-                    </p>
-                )}
-                {booking.status === 'confirmed' && (
-                    <p className="flex items-center gap-2">
-                        <Ticket className="size-4 shrink-0 text-muted-foreground" />
-                        {tickets}
-                    </p>
-                )}
-                <p className="text-sm text-muted-foreground">
-                    Order number {booking.order_number}
+        <article
+            style={{
+                display: 'grid',
+                gap: 10,
+                padding: 24,
+                borderRadius: 'var(--r-md)',
+                border: '2px solid var(--cream-300)',
+                background: 'var(--eatm-surface)',
+            }}
+        >
+            <h3
+                style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '1.375rem',
+                    margin: 0,
+                }}
+            >
+                {booking.title}
+            </h3>
+            {booking.status !== 'confirmed' && (
+                <p style={{ margin: 0, fontWeight: 700 }}>
+                    {booking.status_label}
                 </p>
-                {booking.eventbrite_url && (
-                    <Button variant="outline" asChild className="mt-2">
-                        <a
-                            href={booking.eventbrite_url}
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            View on Eventbrite
-                            <ExternalLink />
-                        </a>
-                    </Button>
-                )}
-            </CardContent>
-        </Card>
+            )}
+            {booking.starts_at && (
+                <p style={factStyle}>
+                    <CalendarDays
+                        size={22}
+                        aria-hidden="true"
+                        color="var(--plum-600)"
+                    />
+                    {booking.starts_at}
+                </p>
+            )}
+            {booking.venue && (
+                <p style={factStyle}>
+                    <MapPin
+                        size={22}
+                        aria-hidden="true"
+                        color="var(--plum-600)"
+                    />
+                    {booking.venue}
+                </p>
+            )}
+            {booking.status === 'confirmed' && (
+                <p style={factStyle}>
+                    <Ticket
+                        size={22}
+                        aria-hidden="true"
+                        color="var(--plum-600)"
+                    />
+                    {tickets}
+                </p>
+            )}
+            <p style={{ margin: 0, color: 'var(--ink-700)' }}>
+                Order number {booking.order_number}
+            </p>
+            {booking.eventbrite_url && (
+                <a href={booking.eventbrite_url} style={{ fontWeight: 600 }}>
+                    View this booking on Eventbrite
+                </a>
+            )}
+        </article>
+    );
+}
+
+function BookingList({ bookings }: { bookings: Booking[] }) {
+    return (
+        <div
+            style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                gap: 16,
+            }}
+        >
+            {bookings.map((booking) => (
+                <BookingCard key={booking.id} booking={booking} />
+            ))}
+        </div>
     );
 }
 
@@ -84,86 +132,138 @@ export default function Dashboard({
     upcomingBookings,
     pastBookings,
 }: Props) {
+    const { adminSections } = usePage<{ adminSections: AdminSection[] }>()
+        .props;
+
     return (
-        <>
+        <PublicLayout>
             <Head title="My bookings" />
-            <div className="flex h-full flex-1 flex-col gap-8 p-4">
+            <div style={{ maxWidth: 960 }}>
+                <h1
+                    style={{
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 700,
+                        fontSize: 'clamp(2.2rem, 5vw, 3.4rem)',
+                        margin: '0 0 16px',
+                    }}
+                >
+                    My bookings
+                </h1>
+
                 {!emailVerified ? (
-                    <div className="space-y-4">
-                        <Heading
-                            title="Verify your email address"
-                            description="We show your bookings once you have confirmed your email address. Open the link we emailed you, or ask for a new one."
-                        />
+                    <>
+                        <h2 style={sectionHeadingStyle}>
+                            Please confirm your email address
+                        </h2>
+                        <p style={{ maxWidth: '62ch' }}>
+                            We show your bookings once you have confirmed your
+                            email address. Open the link we emailed you, or ask
+                            for a new one.
+                        </p>
                         <Form {...send.form()}>
-                            {({ processing, wasSuccessful }) => (
-                                <div className="flex items-center gap-4">
-                                    <Button disabled={processing}>
-                                        {processing && <Spinner />}
-                                        Email me a new link
-                                    </Button>
-                                    {wasSuccessful && (
-                                        <p className="text-sm text-green-600">
-                                            Sent. Check your email.
-                                        </p>
-                                    )}
-                                </div>
-                            )}
+                            {({ processing, wasSuccessful }) =>
+                                wasSuccessful ? (
+                                    <p
+                                        role="status"
+                                        style={{ fontWeight: 700 }}
+                                    >
+                                        We've sent you a new link. Please check
+                                        your email.
+                                    </p>
+                                ) : (
+                                    <button
+                                        type="submit"
+                                        className="eatm-btn eatm-btn-primary"
+                                        disabled={processing}
+                                    >
+                                        {processing
+                                            ? 'Sending…'
+                                            : 'Email me a new link'}
+                                    </button>
+                                )
+                            }
                         </Form>
-                    </div>
+                    </>
                 ) : (
                     <>
-                        <section className="space-y-4">
-                            <Heading
-                                title="Upcoming bookings"
-                                description="Your tickets are in the confirmation email from Eventbrite."
-                            />
-                            {upcomingBookings.length === 0 ? (
-                                <p className="text-muted-foreground">
-                                    You have no upcoming bookings.{' '}
-                                    <Link
-                                        href={home()}
-                                        className="text-foreground underline underline-offset-4"
-                                    >
-                                        See what's on
-                                    </Link>
-                                </p>
-                            ) : (
-                                <div className="grid gap-4 md:grid-cols-2">
-                                    {upcomingBookings.map((booking) => (
-                                        <BookingCard
-                                            key={booking.id}
-                                            booking={booking}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                        </section>
+                        <p style={{ maxWidth: '62ch' }}>
+                            Your tickets are in the confirmation email from
+                            Eventbrite.
+                        </p>
+
+                        <h2 style={sectionHeadingStyle}>Upcoming bookings</h2>
+                        {upcomingBookings.length === 0 ? (
+                            <p>
+                                You have no upcoming bookings.{' '}
+                                <Link href={whatsOn()}>See what's on</Link>
+                            </p>
+                        ) : (
+                            <BookingList bookings={upcomingBookings} />
+                        )}
 
                         {pastBookings.length > 0 && (
-                            <section className="space-y-4">
-                                <Heading title="Past bookings" />
-                                <div className="grid gap-4 md:grid-cols-2">
-                                    {pastBookings.map((booking) => (
-                                        <BookingCard
-                                            key={booking.id}
-                                            booking={booking}
-                                        />
-                                    ))}
-                                </div>
-                            </section>
+                            <>
+                                <h2 style={sectionHeadingStyle}>
+                                    Past bookings
+                                </h2>
+                                <BookingList bookings={pastBookings} />
+                            </>
                         )}
                     </>
                 )}
+
+                {adminSections.length > 0 && (
+                    <>
+                        <h2 style={sectionHeadingStyle}>Volunteer tools</h2>
+                        <ul
+                            style={{
+                                margin: 0,
+                                paddingLeft: 24,
+                                display: 'grid',
+                                gap: 4,
+                            }}
+                        >
+                            {adminSections.map((section) => (
+                                <li key={section.key}>
+                                    <Link
+                                        href={section.href}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            minHeight: 44,
+                                        }}
+                                    >
+                                        {section.title}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+
+                <h2 style={sectionHeadingStyle}>Your account</h2>
+                <div
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 12,
+                        marginTop: 16,
+                    }}
+                >
+                    <Link href={edit()} className="eatm-btn eatm-btn-ghost">
+                        Account settings
+                    </Link>
+                    <Link
+                        href={logout()}
+                        as="button"
+                        onClick={() => router.flushAll()}
+                        className="eatm-btn eatm-btn-ghost"
+                        data-test="logout-button"
+                    >
+                        Sign out
+                    </Link>
+                </div>
             </div>
-        </>
+        </PublicLayout>
     );
 }
-
-Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: 'My bookings',
-            href: dashboard(),
-        },
-    ],
-};

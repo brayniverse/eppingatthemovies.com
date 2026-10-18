@@ -34,10 +34,7 @@ export default function Login({ status }: Props) {
                                     type="email"
                                     name="email"
                                     required
-                                    autoFocus
-                                    tabIndex={1}
                                     autoComplete="email"
-                                    placeholder="email@example.com"
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -45,7 +42,6 @@ export default function Login({ status }: Props) {
                             <Button
                                 type="submit"
                                 className="w-full"
-                                tabIndex={2}
                                 disabled={processing}
                                 data-test="continue-button"
                             >
@@ -56,9 +52,7 @@ export default function Login({ status }: Props) {
 
                         <div className="text-center text-sm text-muted-foreground">
                             Don't have an account?{' '}
-                            <TextLink href={register()} tabIndex={3}>
-                                Sign up
-                            </TextLink>
+                            <TextLink href={register()}>Sign up</TextLink>
                         </div>
                     </>
                 )}

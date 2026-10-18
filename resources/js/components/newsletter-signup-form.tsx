@@ -18,6 +18,7 @@ export default function NewsletterSignupForm({
     return (
         <Form
             {...NewsletterController.store.form()}
+            noValidate
             options={{ preserveScroll: true, preserveState: true }}
             resetOnSuccess
         >
@@ -57,6 +58,35 @@ export default function NewsletterSignupForm({
                     </div>
                 ) : (
                     <div style={{ maxWidth: 520, margin: '0 auto' }}>
+                        <label
+                            htmlFor={id}
+                            style={{
+                                display: 'block',
+                                marginBottom: 8,
+                                fontWeight: 700,
+                                textAlign: 'left',
+                                color: isDark
+                                    ? 'var(--cream-50)'
+                                    : 'var(--ink-900)',
+                            }}
+                        >
+                            Your email address
+                        </label>
+                        {errors.email && (
+                            <p
+                                id={`${id}-error`}
+                                role="alert"
+                                style={{
+                                    margin: '0 0 8px',
+                                    fontWeight: 700,
+                                    textAlign: 'left',
+                                    color: isDark ? '#ffc7bd' : '#9b1c12',
+                                }}
+                            >
+                                <span className="sr-only">Error: </span>
+                                {errors.email}
+                            </p>
+                        )}
                         <div
                             style={{
                                 display: 'flex',
@@ -64,24 +94,24 @@ export default function NewsletterSignupForm({
                                 flexWrap: 'wrap',
                             }}
                         >
-                            <label htmlFor={id} className="sr-only">
-                                Email address
-                            </label>
                             <input
                                 id={id}
                                 name="email"
                                 type="email"
                                 autoComplete="email"
-                                required
-                                placeholder="you@example.com"
+                                spellCheck={false}
+                                aria-invalid={errors.email ? true : undefined}
+                                aria-describedby={
+                                    errors.email ? `${id}-error` : undefined
+                                }
                                 style={{
                                     flex: '1 1 220px',
                                     minHeight: 52,
                                     padding: '12px 18px',
                                     borderRadius: 999,
                                     border: isDark
-                                        ? '1.5px solid rgba(245,236,217,.3)'
-                                        : '1.5px solid rgba(0,0,0,.2)',
+                                        ? '2px solid var(--cream-300)'
+                                        : '2px solid var(--ink-500)',
                                     background: isDark
                                         ? 'rgba(0,0,0,.25)'
                                         : 'white',
@@ -120,20 +150,10 @@ export default function NewsletterSignupForm({
                                         : undefined
                                 }
                             >
-                                <Mail size={18} /> Sign me up
+                                <Mail size={18} aria-hidden="true" />
+                                {processing ? 'Signing you up…' : 'Sign me up'}
                             </button>
                         </div>
-                        {errors.email && (
-                            <p
-                                role="alert"
-                                style={{
-                                    margin: '10px 0 0',
-                                    color: isDark ? '#ffb4a8' : '#b42318',
-                                }}
-                            >
-                                {errors.email}
-                            </p>
-                        )}
                     </div>
                 )
             }

@@ -1,5 +1,12 @@
 import { Form } from '@inertiajs/react';
 import VolunteerController from '@/actions/App/Http/Controllers/VolunteerController';
+import {
+    checkboxStyle,
+    ErrorSummary,
+    Field,
+    FieldError,
+    fieldStyle,
+} from '@/components/public-form';
 import PublicLayout from '@/components/public-layout';
 import Seo from '@/components/seo';
 
@@ -17,28 +24,6 @@ type Applicant = {
     email: string;
     phone: string | null;
 };
-
-const fieldStyle = {
-    width: '100%',
-    padding: '10px 12px',
-    borderRadius: 8,
-    border: '1px solid rgba(0,0,0,.2)',
-    background: 'white',
-    font: 'inherit',
-};
-
-const labelStyle = { display: 'grid', gap: 6, fontWeight: 600 } as const;
-
-function Error({ message }: { message?: string }) {
-    return message ? (
-        <p
-            role="alert"
-            style={{ color: '#b42318', margin: 0, fontWeight: 400 }}
-        >
-            {message}
-        </p>
-    ) : null;
-}
 
 export default function Apply({
     roles,
@@ -91,167 +76,234 @@ export default function Apply({
 
                         <Form
                             {...VolunteerController.store.form()}
-                            style={{ display: 'grid', gap: 24 }}
+                            noValidate
+                            style={{ display: 'grid', gap: 28 }}
                         >
-                            {({ processing, errors }) => (
-                                <>
-                                    <fieldset
-                                        style={{
-                                            border: 0,
-                                            padding: 0,
-                                            margin: 0,
-                                            display: 'grid',
-                                            gap: 12,
-                                        }}
-                                    >
-                                        <legend
+                            {({ processing, errors }) => {
+                                const rolesError =
+                                    errors.roles ?? errors['roles.0'];
+
+                                return (
+                                    <>
+                                        <ErrorSummary
+                                            errors={{
+                                                ...errors,
+                                                roles: rolesError,
+                                            }}
+                                            fields={{
+                                                roles: `role-${roles[0].id}`,
+                                                name: 'name',
+                                                email: 'email',
+                                                phone: 'phone',
+                                                message: 'message',
+                                            }}
+                                        />
+
+                                        <fieldset
+                                            aria-describedby={
+                                                rolesError
+                                                    ? 'roles-error'
+                                                    : undefined
+                                            }
                                             style={{
-                                                fontWeight: 700,
-                                                fontSize: '1.25rem',
-                                                marginBottom: 12,
+                                                border: 0,
+                                                padding: 0,
+                                                margin: 0,
+                                                display: 'grid',
+                                                gap: 12,
                                             }}
                                         >
-                                            Which roles interest you?
-                                        </legend>
-                                        {roles.map((role) => (
-                                            <label
-                                                key={role.id}
+                                            <legend
                                                 style={{
-                                                    display: 'flex',
-                                                    gap: 12,
-                                                    padding: 16,
-                                                    borderRadius: 12,
-                                                    border: '1px solid rgba(0,0,0,.12)',
-                                                    background: 'white',
-                                                    cursor: 'pointer',
+                                                    fontWeight: 700,
+                                                    fontSize: '1.25rem',
+                                                    marginBottom: 12,
                                                 }}
                                             >
-                                                <input
-                                                    type="checkbox"
-                                                    name="roles[]"
-                                                    value={role.id}
-                                                    defaultChecked={
-                                                        role.id === selectedRole
-                                                    }
-                                                    style={{ marginTop: 4 }}
-                                                />
+                                                Which roles interest you?{' '}
                                                 <span
+                                                    style={{ fontWeight: 400 }}
+                                                >
+                                                    (choose at least one)
+                                                </span>
+                                            </legend>
+                                            {rolesError && (
+                                                <FieldError
+                                                    id="roles-error"
+                                                    message={rolesError}
+                                                />
+                                            )}
+                                            {roles.map((role) => (
+                                                <label
+                                                    key={role.id}
+                                                    htmlFor={`role-${role.id}`}
                                                     style={{
-                                                        display: 'grid',
-                                                        gap: 4,
+                                                        display: 'flex',
+                                                        gap: 14,
+                                                        padding: 16,
+                                                        borderRadius: 12,
+                                                        border: '2px solid var(--cream-300)',
+                                                        background: 'white',
+                                                        cursor: 'pointer',
                                                     }}
                                                 >
-                                                    <strong>
-                                                        {role.title}
-                                                        {role.urgent &&
-                                                            ' · Urgently needed'}
-                                                    </strong>
-                                                    {role.blurb && (
-                                                        <span>
-                                                            {role.blurb}
-                                                        </span>
-                                                    )}
-                                                    {role.commitment && (
-                                                        <span
-                                                            style={{
-                                                                color: 'var(--ink-500)',
-                                                            }}
-                                                        >
-                                                            {role.commitment}
-                                                        </span>
-                                                    )}
-                                                </span>
+                                                    <input
+                                                        id={`role-${role.id}`}
+                                                        type="checkbox"
+                                                        name="roles[]"
+                                                        value={role.id}
+                                                        defaultChecked={
+                                                            role.id ===
+                                                            selectedRole
+                                                        }
+                                                        style={checkboxStyle}
+                                                    />
+                                                    <span
+                                                        style={{
+                                                            display: 'grid',
+                                                            gap: 4,
+                                                        }}
+                                                    >
+                                                        <strong>
+                                                            {role.title}
+                                                            {role.urgent &&
+                                                                ' · Urgently needed'}
+                                                        </strong>
+                                                        {role.blurb && (
+                                                            <span>
+                                                                {role.blurb}
+                                                            </span>
+                                                        )}
+                                                        {role.commitment && (
+                                                            <span
+                                                                style={{
+                                                                    color: 'var(--ink-500)',
+                                                                }}
+                                                            >
+                                                                {
+                                                                    role.commitment
+                                                                }
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                </label>
+                                            ))}
+                                        </fieldset>
+
+                                        <Field
+                                            id="name"
+                                            label="Your name"
+                                            required
+                                            error={errors.name}
+                                        >
+                                            {(input) => (
+                                                <input
+                                                    {...input}
+                                                    name="name"
+                                                    defaultValue={
+                                                        applicant?.name ?? ''
+                                                    }
+                                                    autoComplete="name"
+                                                    style={fieldStyle}
+                                                />
+                                            )}
+                                        </Field>
+
+                                        <Field
+                                            id="email"
+                                            label="Email address"
+                                            required
+                                            hint={
+                                                applicant
+                                                    ? "This is the address you're signed in with."
+                                                    : undefined
+                                            }
+                                            error={errors.email}
+                                        >
+                                            {(input) => (
+                                                <input
+                                                    {...input}
+                                                    name="email"
+                                                    type="email"
+                                                    defaultValue={
+                                                        applicant?.email ?? ''
+                                                    }
+                                                    readOnly={
+                                                        applicant !== null
+                                                    }
+                                                    autoComplete="email"
+                                                    spellCheck={false}
+                                                    style={fieldStyle}
+                                                />
+                                            )}
+                                        </Field>
+
+                                        <Field
+                                            id="phone"
+                                            label="Phone number"
+                                            error={errors.phone}
+                                        >
+                                            {(input) => (
+                                                <input
+                                                    {...input}
+                                                    name="phone"
+                                                    type="tel"
+                                                    defaultValue={
+                                                        applicant?.phone ?? ''
+                                                    }
+                                                    autoComplete="tel"
+                                                    style={fieldStyle}
+                                                />
+                                            )}
+                                        </Field>
+
+                                        <Field
+                                            id="message"
+                                            label="Anything we should know?"
+                                            error={errors.message}
+                                        >
+                                            {(input) => (
+                                                <textarea
+                                                    {...input}
+                                                    name="message"
+                                                    rows={5}
+                                                    style={fieldStyle}
+                                                />
+                                            )}
+                                        </Field>
+
+                                        {/* Hidden from people; bots that fill it in are ignored. */}
+                                        <div
+                                            aria-hidden="true"
+                                            style={{
+                                                position: 'absolute',
+                                                left: '-10000px',
+                                            }}
+                                        >
+                                            <label>
+                                                Website
+                                                <input
+                                                    name="website"
+                                                    type="text"
+                                                    tabIndex={-1}
+                                                    autoComplete="off"
+                                                />
                                             </label>
-                                        ))}
-                                        <Error
-                                            message={
-                                                errors.roles ??
-                                                errors['roles.0']
-                                            }
-                                        />
-                                    </fieldset>
+                                        </div>
 
-                                    <label style={labelStyle}>
-                                        Your name
-                                        <input
-                                            name="name"
-                                            defaultValue={applicant?.name ?? ''}
-                                            autoComplete="name"
-                                            required
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.name} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Email address
-                                        <input
-                                            name="email"
-                                            type="email"
-                                            defaultValue={
-                                                applicant?.email ?? ''
-                                            }
-                                            readOnly={applicant !== null}
-                                            autoComplete="email"
-                                            required
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.email} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Phone number (optional)
-                                        <input
-                                            name="phone"
-                                            type="tel"
-                                            defaultValue={
-                                                applicant?.phone ?? ''
-                                            }
-                                            autoComplete="tel"
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.phone} />
-                                    </label>
-
-                                    <label style={labelStyle}>
-                                        Anything we should know? (optional)
-                                        <textarea
-                                            name="message"
-                                            rows={4}
-                                            style={fieldStyle}
-                                        />
-                                        <Error message={errors.message} />
-                                    </label>
-
-                                    {/* Hidden from people; bots that fill it in are ignored. */}
-                                    <div
-                                        aria-hidden="true"
-                                        style={{
-                                            position: 'absolute',
-                                            left: '-10000px',
-                                        }}
-                                    >
-                                        <label>
-                                            Website
-                                            <input
-                                                name="website"
-                                                type="text"
-                                                tabIndex={-1}
-                                                autoComplete="off"
-                                            />
-                                        </label>
-                                    </div>
-
-                                    <button
-                                        type="submit"
-                                        className="eatm-btn eatm-btn-marquee"
-                                        disabled={processing}
-                                        style={{ justifySelf: 'start' }}
-                                    >
-                                        Send my application
-                                    </button>
-                                </>
-                            )}
+                                        <button
+                                            type="submit"
+                                            className="eatm-btn eatm-btn-marquee"
+                                            disabled={processing}
+                                            style={{ justifySelf: 'start' }}
+                                        >
+                                            {processing
+                                                ? 'Sending…'
+                                                : 'Send my application'}
+                                        </button>
+                                    </>
+                                );
+                            }}
                         </Form>
                     </>
                 )}

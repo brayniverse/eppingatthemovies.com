@@ -57,9 +57,7 @@ export default function ConfirmPassword({ hasPassword, status }: Props) {
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Password"
                                 autoComplete="current-password"
-                                autoFocus
                             />
 
                             <InputError message={errors.password} />

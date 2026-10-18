@@ -623,3 +623,62 @@
         display: none !important;
     }
 }
+
+/* Auth pages reuse the shadcn form controls; size them for the public site. */
+.eatm-page .eatm-auth .text-sm,
+.eatm-page .eatm-auth .text-xs {
+    font-size: 1rem;
+    line-height: 1.5;
+}
+.eatm-page .eatm-auth .text-muted-foreground {
+    color: var(--ink-700);
+}
+.eatm-page .eatm-auth .text-red-600 {
+    color: #9b1c12;
+    font-weight: 700;
+}
+.eatm-page .eatm-auth .text-green-600 {
+    color: #1d5c2e;
+    font-weight: 700;
+}
+.eatm-page .eatm-auth [data-slot='label'] {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.eatm-page .eatm-auth [data-slot='input'] {
+    height: auto;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 2px solid var(--ink-500);
+    background: white;
+    color: var(--ink-900);
+    font-size: 1.125rem;
+}
+.eatm-page .eatm-auth [data-slot='checkbox'] {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--ink-500);
+}
+.eatm-page .eatm-auth [data-slot='button'] {
+    height: auto;
+    min-height: 48px;
+    padding: 12px 20px;
+    border-radius: var(--r-pill);
+    font-size: 1.125rem;
+    font-weight: 600;
+    white-space: normal;
+}
+.eatm-page .eatm-auth [data-slot='button'][data-variant='default'] {
+    background: var(--eatm-accent);
+    color: var(--eatm-accent-ink);
+}
+.eatm-page .eatm-auth [data-slot='button'][data-variant='outline'] {
+    border: 2px solid var(--ink-500);
+    background: white;
+    color: var(--ink-900);
+}
+.eatm-page .eatm-auth a {
+    color: var(--plum-600);
+    font-weight: 600;
+    text-decoration-color: currentColor;
+}

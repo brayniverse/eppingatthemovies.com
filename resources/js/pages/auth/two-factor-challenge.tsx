@@ -67,8 +67,6 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
-                                        autoFocus={showRecoveryInput}
                                         required
                                     />
                                     <InputError

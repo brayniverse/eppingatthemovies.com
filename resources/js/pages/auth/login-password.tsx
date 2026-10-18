@@ -43,7 +43,6 @@ export default function LoginPassword({ email, canResetPassword }: Props) {
                                     <TextLink
                                         href={request()}
                                         className="ml-auto text-sm"
-                                        tabIndex={5}
                                     >
                                         Forgot password?
                                     </TextLink>
@@ -53,10 +52,7 @@ export default function LoginPassword({ email, canResetPassword }: Props) {
                                 id="password"
                                 name="password"
                                 required
-                                autoFocus
-                                tabIndex={1}
                                 autoComplete="current-password"
-                                placeholder="Password"
                             />
                             <InputError
                                 message={errors.password ?? errors.email}
@@ -68,7 +64,6 @@ export default function LoginPassword({ email, canResetPassword }: Props) {
                                 id="remember"
                                 name="remember"
                                 defaultChecked
-                                tabIndex={2}
                             />
                             <Label htmlFor="remember">Remember me</Label>
                         </div>
@@ -76,7 +71,6 @@ export default function LoginPassword({ email, canResetPassword }: Props) {
                         <Button
                             type="submit"
                             className="w-full"
-                            tabIndex={3}
                             disabled={processing}
                             data-test="login-button"
                         >
@@ -93,7 +87,6 @@ export default function LoginPassword({ email, canResetPassword }: Props) {
                         type="submit"
                         variant="outline"
                         className="w-full"
-                        tabIndex={4}
                         disabled={processing}
                     >
                         {processing && <Spinner />}

@@ -10,6 +10,9 @@ import { ScreeningFeedVideo } from './ScreeningFeedVideo';
 import { ScreeningPost } from './ScreeningPost';
 import { ScreeningReel } from './ScreeningReel';
 import { ShareImage } from './ShareImage';
+import { durationInFrames as christophersDuration } from './the-christophers/beats';
+import { Carousel, slideCount } from './the-christophers/Carousel';
+import { TrailerReel } from './the-christophers/TrailerReel';
 import { durationInFrames as generalDuration } from './the-general/beats';
 import { GeneralBanner } from './the-general/GeneralBanner';
 import { GeneralPost } from './the-general/GeneralPost';
@@ -125,6 +128,50 @@ export const Root: React.FC = () => {
                     height={1080}
                     defaultProps={{ screening: 'the-general' }}
                     calculateMetadata={loadScreening}
+                />
+            </Folder>
+            <Folder name="TheChristophers">
+                <Composition
+                    id="Christophers-InstagramReel"
+                    component={TrailerReel}
+                    width={1080}
+                    height={1920}
+                    fps={30}
+                    durationInFrames={christophersDuration}
+                    defaultProps={{ ctaHint: 'Link in bio' }}
+                />
+                <Composition
+                    id="Christophers-FacebookReel"
+                    component={TrailerReel}
+                    width={1080}
+                    height={1920}
+                    fps={30}
+                    durationInFrames={christophersDuration}
+                    defaultProps={{ ctaHint: 'Link in post' }}
+                />
+                {Array.from({ length: slideCount - 1 }, (_, i) => (
+                    <Still
+                        key={i}
+                        id={`Christophers-Carousel-${i + 1}`}
+                        component={Carousel}
+                        width={1080}
+                        height={1350}
+                        defaultProps={{ slide: i + 1, ctaHint: '' }}
+                    />
+                ))}
+                <Still
+                    id={`Christophers-Carousel-${slideCount}-Instagram`}
+                    component={Carousel}
+                    width={1080}
+                    height={1350}
+                    defaultProps={{ slide: slideCount, ctaHint: 'Link in bio' }}
+                />
+                <Still
+                    id={`Christophers-Carousel-${slideCount}-Facebook`}
+                    component={Carousel}
+                    width={1080}
+                    height={1350}
+                    defaultProps={{ slide: slideCount, ctaHint: 'Link in post' }}
                 />
             </Folder>
             <Folder name="Website">

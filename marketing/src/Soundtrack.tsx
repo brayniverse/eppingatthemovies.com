@@ -2,7 +2,7 @@ import { Audio, interpolate, Sequence, staticFile, useVideoConfig } from 'remoti
 import { beats } from './beats';
 
 /** Where the violin cue's final button hit sits in the source file, in seconds. */
-const violinButtonAt = 29.5;
+export const violinButtonAt = 29.5;
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 

@@ -59,6 +59,9 @@ export default function ScreeningForm({
     detailsRequired: boolean;
 }) {
     const form = useForm<FormData>(toFormData(initialValues));
+    const selectedVenue = venues.find(
+        (venue) => String(venue.id) === form.data.venue_id,
+    );
 
     function input(name: FieldName, props: React.ComponentProps<'input'> = {}) {
         return (
@@ -285,12 +288,19 @@ export default function ScreeningForm({
                     name="capacity"
                     label="Capacity"
                     error={form.errors.capacity}
-                    hint="Leave blank to use the venue's capacity. Adult and child tickets share it."
+                    hint={
+                        selectedVenue
+                            ? `Leave blank to use ${selectedVenue.name}'s capacity of ${selectedVenue.capacity}. Adult and child tickets share it.`
+                            : "Leave blank to use the venue's capacity. Adult and child tickets share it."
+                    }
                 >
                     {input('capacity', {
                         type: 'number',
                         inputMode: 'numeric',
                         min: '1',
+                        placeholder: selectedVenue
+                            ? `${selectedVenue.capacity}, from ${selectedVenue.name}`
+                            : undefined,
                     })}
                 </Field>
             </section>

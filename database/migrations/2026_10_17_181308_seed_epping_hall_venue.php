@@ -13,6 +13,7 @@ return new class extends Migration
         DB::table('venues')->insertOrIgnore([
             'name' => 'Epping Hall',
             'address' => "St John's Road\nEpping\nCM16 5JU",
+            'capacity' => 70,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

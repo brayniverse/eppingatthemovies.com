@@ -26,7 +26,7 @@ class NewsletterEditionFactory extends Factory
             'subject' => $subject,
             'slug' => Str::slug($subject),
             'preview_text' => fake()->sentence(),
-            'sent_at' => fake()->dateTimeBetween('-2 years'),
+            'sent_at' => now()->subMinutes(fake()->numberBetween(1, 2 * 365 * 24 * 60)),
             'source_html' => "<html><body>{$content}</body></html>",
             'content_html' => $content,
             'is_hidden' => false,

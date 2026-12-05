@@ -12,7 +12,6 @@ import {
     Mail,
     MapPin,
     Megaphone,
-    Menu,
     Phone,
     Projector,
     Quote,
@@ -21,16 +20,15 @@ import {
     Ticket,
     TrainFront,
     Wine,
-    X,
 } from 'lucide-react';
-import { useState } from 'react';
 import NewsletterSignupForm from '@/components/newsletter-signup-form';
 import { FilmPoster, KeyFacts } from '@/components/screening-details';
 import Seo from '@/components/seo';
+import SiteHeader from '@/components/site-header';
 import SponsorCard from '@/components/sponsor-card';
 import type { Sponsor } from '@/components/sponsor-card';
 import { availabilityLabels, bookingNote, canBook } from '@/lib/screenings';
-import { about, dashboard, faq, visit, whatsOn } from '@/routes';
+import { about, faq, visit, whatsOn } from '@/routes';
 import { index as filmsIndex } from '@/routes/films';
 import { show as filmShow } from '@/routes/films';
 import { index as newsIndex, show as newsShow } from '@/routes/news';
@@ -162,164 +160,6 @@ function SectionHeader({
             </div>
             {action}
         </div>
-    );
-}
-
-// ---------- Site header ----------
-
-function SiteHeader({ nextFilm }: { nextFilm: ScreeningData | null }) {
-    const [open, setOpen] = useState(false);
-
-    const nav = [
-        { id: 'whatson', label: "What's on", href: '#whatson' },
-        { id: 'find', label: 'Find us', href: '#find' },
-        { id: 'volunteer', label: 'Volunteer', href: '#volunteer' },
-        { id: 'about', label: 'About', href: '#about' },
-        { id: 'bookings', label: 'My bookings', href: dashboard().url },
-    ];
-
-    return (
-        <header
-            style={{
-                position: 'sticky',
-                top: 0,
-                zIndex: 30,
-                background: 'rgba(251, 246, 236, 0.92)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                borderBottom: '1px solid var(--eatm-border)',
-            }}
-        >
-            <AwningBand height={8} />
-            <div
-                className="eatm-container"
-                style={{ padding: '14px var(--gutter)', display: 'flex', alignItems: 'center', gap: 'var(--s-5)' }}
-            >
-                <a
-                    href="#top"
-                    style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}
-                >
-                    <img src="/images/tree-plum.svg" alt="" style={{ height: 48, display: 'block' }} />
-                    <span
-                        style={{
-                            fontFamily: 'var(--font-display)',
-                            fontWeight: 700,
-                            fontSize: '1.375rem',
-                            color: 'var(--plum-700)',
-                            letterSpacing: '0.005em',
-                            whiteSpace: 'nowrap',
-                            lineHeight: 1.05,
-                        }}
-                    >
-                        Epping{' '}
-                        <span style={{ fontStyle: 'italic', fontWeight: 400, color: 'var(--plum-600)' }}>
-                            at the
-                        </span>{' '}
-                        Movies
-                    </span>
-                </a>
-
-                <nav
-                    className="eatm-nav-desktop"
-                    style={{ marginLeft: 'auto', gap: 'var(--s-6)', alignItems: 'center' }}
-                >
-                    {nav.map((n) => (
-                        <a key={n.id} href={n.href} className="eatm-nav-link">
-                            {n.label}
-                        </a>
-                    ))}
-                    {canBook(nextFilm) ? (
-                        <a
-                            href={nextFilm.eventbriteUrl}
-                            className="eatm-btn eatm-btn-marquee"
-                        >
-                            Book tickets
-                        </a>
-                    ) : (
-                        <a href="#whatson" className="eatm-btn eatm-btn-marquee">
-                            What's on
-                        </a>
-                    )}
-                </nav>
-
-                <div
-                    className="eatm-nav-mobile"
-                    style={{ marginLeft: 'auto', gap: 10, alignItems: 'center' }}
-                >
-                    {canBook(nextFilm) ? (
-                        <a
-                            href={nextFilm.eventbriteUrl}
-                            className="eatm-btn eatm-btn-marquee eatm-hide-narrow"
-                            style={{ padding: '10px 16px', fontSize: '1rem', minHeight: 44 }}
-                        >
-                            Book tickets
-                        </a>
-                    ) : (
-                        <a
-                            href="#whatson"
-                            className="eatm-btn eatm-btn-marquee eatm-hide-narrow"
-                            style={{ padding: '10px 16px', fontSize: '1rem', minHeight: 44 }}
-                        >
-                            What's on
-                        </a>
-                    )}
-                    <button
-                        aria-label={open ? 'Close menu' : 'Open menu'}
-                        aria-expanded={open}
-                        aria-controls="mobile-menu"
-                        onClick={() => setOpen(!open)}
-                        style={{
-                            width: 48,
-                            height: 48,
-                            borderRadius: 8,
-                            border: '1.5px solid var(--eatm-border-strong)',
-                            background: 'transparent',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'var(--plum-700)',
-                        }}
-                    >
-                        {open ? <X size={24} /> : <Menu size={24} />}
-                    </button>
-                </div>
-            </div>
-
-            {open && (
-                <div
-                    id="mobile-menu"
-                    style={{
-                        borderTop: '1px solid var(--eatm-border)',
-                        background: 'var(--cream-50)',
-                        padding: '8px var(--gutter) 16px',
-                    }}
-                >
-                    <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                        {nav.map((n) => (
-                            <li key={n.id}>
-                                <a
-                                    href={n.href}
-                                    onClick={() => setOpen(false)}
-                                    style={{
-                                        display: 'block',
-                                        padding: '16px 4px',
-                                        fontFamily: 'var(--font-ui)',
-                                        fontWeight: 500,
-                                        fontSize: '1.125rem',
-                                        color: 'var(--ink-900)',
-                                        textDecoration: 'none',
-                                        borderBottom: '1px solid var(--eatm-border)',
-                                    }}
-                                >
-                                    {n.label}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-        </header>
     );
 }
 
@@ -1474,7 +1314,13 @@ export default function Welcome({
                     <a href="#main" className="eatm-skip-link">
                         Skip to main content
                     </a>
-                    <SiteHeader nextFilm={nextFilm} />
+                    <SiteHeader
+                        action={
+                            canBook(nextFilm)
+                                ? { label: 'Book tickets', href: nextFilm.eventbriteUrl }
+                                : { label: "What's on", href: '#whatson' }
+                        }
+                    />
                     <main id="main" tabIndex={-1} style={{ flex: 1 }}>
                         <HeroPoster film={nextFilm} />
                         <ComingUpSection upcomingFilms={upcomingFilms} />

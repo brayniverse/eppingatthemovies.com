@@ -1,10 +1,8 @@
-import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { CalendarDays, MapPin, Ticket } from 'lucide-react';
 import PublicLayout from '@/components/public-layout';
-import { logout, whatsOn } from '@/routes';
-import { edit } from '@/routes/profile';
+import { whatsOn } from '@/routes';
 import { send } from '@/routes/verification';
-import type { AdminSection } from '@/types/admin';
 
 type Booking = {
     id: number;
@@ -132,9 +130,6 @@ export default function Dashboard({
     upcomingBookings,
     pastBookings,
 }: Props) {
-    const { adminSections } = usePage<{ adminSections: AdminSection[] }>()
-        .props;
-
     return (
         <PublicLayout>
             <Head title="My bookings" />
@@ -211,58 +206,6 @@ export default function Dashboard({
                         )}
                     </>
                 )}
-
-                {adminSections.length > 0 && (
-                    <>
-                        <h2 style={sectionHeadingStyle}>Volunteer tools</h2>
-                        <ul
-                            style={{
-                                margin: 0,
-                                paddingLeft: 24,
-                                display: 'grid',
-                                gap: 4,
-                            }}
-                        >
-                            {adminSections.map((section) => (
-                                <li key={section.key}>
-                                    <Link
-                                        href={section.href}
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            minHeight: 44,
-                                        }}
-                                    >
-                                        {section.title}
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </>
-                )}
-
-                <h2 style={sectionHeadingStyle}>Your account</h2>
-                <div
-                    style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 12,
-                        marginTop: 16,
-                    }}
-                >
-                    <Link href={edit()} className="eatm-btn eatm-btn-ghost">
-                        Account settings
-                    </Link>
-                    <Link
-                        href={logout()}
-                        as="button"
-                        onClick={() => router.flushAll()}
-                        className="eatm-btn eatm-btn-ghost"
-                        data-test="logout-button"
-                    >
-                        Sign out
-                    </Link>
-                </div>
             </div>
         </PublicLayout>
     );

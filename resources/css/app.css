@@ -11,7 +11,8 @@
 @font-face {
     font-family: 'Libre Baskerville';
     src:
-        url('/fonts/LibreBaskerville-VariableFont_wght.ttf') format('truetype-variations'),
+        url('/fonts/LibreBaskerville-VariableFont_wght.ttf')
+            format('truetype-variations'),
         url('/fonts/LibreBaskerville-VariableFont_wght.ttf') format('truetype');
     font-weight: 400 900;
     font-style: normal;
@@ -20,8 +21,10 @@
 @font-face {
     font-family: 'Libre Baskerville';
     src:
-        url('/fonts/LibreBaskerville-Italic-VariableFont_wght.ttf') format('truetype-variations'),
-        url('/fonts/LibreBaskerville-Italic-VariableFont_wght.ttf') format('truetype');
+        url('/fonts/LibreBaskerville-Italic-VariableFont_wght.ttf')
+            format('truetype-variations'),
+        url('/fonts/LibreBaskerville-Italic-VariableFont_wght.ttf')
+            format('truetype');
     font-weight: 400 900;
     font-style: italic;
     font-display: swap;
@@ -273,12 +276,18 @@
     --r-pill: 999px;
 
     --shadow-xs: 0 1px 0 rgba(28, 21, 16, 0.04);
-    --shadow-sm: 0 1px 2px rgba(28, 21, 16, 0.06), 0 1px 1px rgba(28, 21, 16, 0.04);
-    --shadow-md: 0 4px 10px rgba(28, 21, 16, 0.08), 0 2px 4px rgba(28, 21, 16, 0.05);
-    --shadow-lg: 0 12px 28px rgba(28, 21, 16, 0.12), 0 6px 10px rgba(28, 21, 16, 0.06);
+    --shadow-sm:
+        0 1px 2px rgba(28, 21, 16, 0.06), 0 1px 1px rgba(28, 21, 16, 0.04);
+    --shadow-md:
+        0 4px 10px rgba(28, 21, 16, 0.08), 0 2px 4px rgba(28, 21, 16, 0.05);
+    --shadow-lg:
+        0 12px 28px rgba(28, 21, 16, 0.12), 0 6px 10px rgba(28, 21, 16, 0.06);
     --shadow-xl: 0 24px 48px rgba(28, 21, 16, 0.18);
-    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 0 rgba(28, 21, 16, 0.06);
-    --glow-marquee: 0 0 0 4px rgba(244, 184, 82, 0.22), 0 0 24px rgba(244, 184, 82, 0.35);
+    --shadow-inset:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1px 0 rgba(28, 21, 16, 0.06);
+    --glow-marquee:
+        0 0 0 4px rgba(244, 184, 82, 0.22), 0 0 24px rgba(244, 184, 82, 0.35);
 
     --bw-ticket: 1.5px dashed var(--eatm-border-strong);
 
@@ -457,6 +466,77 @@
 .eatm-page .eatm-nav-link[aria-current='page'] {
     color: var(--eatm-accent);
     border-bottom-color: currentColor;
+}
+
+.eatm-page .eatm-account-trigger {
+    gap: 4px;
+    max-width: 14rem;
+    background: transparent;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    cursor: pointer;
+}
+.eatm-page .eatm-account-trigger[data-current] {
+    color: var(--eatm-accent);
+    border-bottom-color: currentColor;
+}
+.eatm-page .eatm-account-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.eatm-page.eatm-account-menu {
+    min-width: 16rem;
+    max-width: calc(100vw - 32px);
+    padding: 8px;
+    background: var(--cream-50);
+    color: var(--ink-900);
+    border: 1px solid var(--eatm-border-strong);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-ui);
+}
+.eatm-page .eatm-account-menu-label {
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink-900);
+}
+.eatm-page .eatm-account-menu-email {
+    font-weight: 400;
+    color: var(--ink-700);
+    overflow-wrap: anywhere;
+}
+.eatm-page .eatm-account-menu-separator {
+    height: 1px;
+    margin: 6px 0;
+    background: var(--eatm-border);
+}
+.eatm-page .eatm-account-menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-900);
+    font-family: var(--font-ui);
+    font-size: 1.125rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.eatm-page .eatm-account-menu-item[data-highlighted] {
+    background: var(--plum-100);
+}
+.eatm-page .eatm-account-menu-item[aria-current='page'] {
+    color: var(--eatm-accent);
+    font-weight: 700;
 }
 
 .eatm-page a {

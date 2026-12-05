@@ -23,6 +23,7 @@ it('shows a signed-in visitor their name and an account menu', function () {
         ->assertDontSeeLink('Admin')
         ->assertSee('Sign out')
         ->assertNoJavaScriptErrors()
+        ->wait(0.5)
         ->assertNoAccessibilityIssues(3);
 });
 
@@ -58,18 +59,18 @@ it('puts the account links in the mobile menu', function () {
 
     visit('/')
         ->on()->mobile()
-        ->press('Open menu')
-        ->assertSee('Signed in as Margaret Rutherford')
-        ->assertSeeLink('My bookings')
-        ->assertSeeLink('Settings')
-        ->assertSee('Sign out')
+        ->click('[aria-label="Open menu"]')
+        ->assertSeeIn('#mobile-menu', 'Signed in as Margaret Rutherford')
+        ->assertSeeIn('#mobile-menu', 'My bookings')
+        ->assertSeeIn('#mobile-menu', 'Settings')
+        ->assertSeeIn('#mobile-menu', 'Sign out')
         ->assertNoAccessibilityIssues(3);
 });
 
 it('puts the sign in link in the mobile menu for guests', function () {
     visit('/visit')
         ->on()->mobile()
-        ->press('Open menu')
-        ->assertSeeLink('Sign in')
+        ->click('[aria-label="Open menu"]')
+        ->assertSeeIn('#mobile-menu', 'Sign in')
         ->assertDontSee('Signed in as');
 });

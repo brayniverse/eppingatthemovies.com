@@ -1,6 +1,0 @@
-node_modules
-out
-source
-*:Zone.Identifier
-.env
-build

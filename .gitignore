@@ -26,4 +26,5 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+/marketing
 /tests/Browser/Screenshots

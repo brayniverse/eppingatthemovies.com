@@ -18,7 +18,7 @@ class ScreeningFactory extends Factory
             'status' => PublishingStatus::Approved,
             'imdb_id' => null,
             'tmdb_id' => null,
-            'starts_at' => fake()->dateTimeBetween('now', '+6 months')->format('Y-m-d').' 19:30:00',
+            'starts_at' => now()->addDays(fake()->numberBetween(1, 180))->format('Y-m-d').' 19:30:00',
             'venue_id' => Venue::factory(),
             'adult_price' => 700,
             'child_price' => 250,
@@ -88,7 +88,7 @@ class ScreeningFactory extends Factory
 
     public function past(): static
     {
-        return $this->state(fn () => ['starts_at' => fake()->dateTimeBetween('-6 months', '-1 day')->format('Y-m-d').' 19:30:00']);
+        return $this->state(fn () => ['starts_at' => now()->subDays(fake()->numberBetween(1, 180))->format('Y-m-d').' 19:30:00']);
     }
 
     public function withoutChildPrice(): static

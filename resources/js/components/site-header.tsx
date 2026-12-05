@@ -64,7 +64,17 @@ function signOut(): void {
     router.flushAll();
 }
 
-function AccountMenu({ currentPath }: { currentPath: string }) {
+/**
+ * The visitor's account menu. Its dropdown is portalled into `container` (the header) so it
+ * stays inside the banner landmark.
+ */
+function AccountMenu({
+    currentPath,
+    container,
+}: {
+    currentPath: string;
+    container: HTMLElement | null;
+}) {
     const { user } = usePage<AccountProps>().props.auth;
     const accountLinks = useAccountLinks();
 
@@ -98,6 +108,7 @@ function AccountMenu({ currentPath }: { currentPath: string }) {
                 <ChevronDown size={20} aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
+                container={container}
                 align="end"
                 sideOffset={8}
                 className="eatm-page eatm-account-menu"
@@ -237,10 +248,14 @@ function MobileMenu({
  */
 export default function SiteHeader({ action }: { action?: HeaderAction }) {
     const [open, setOpen] = useState(false);
+    const [headerElement, setHeaderElement] = useState<HTMLElement | null>(
+        null,
+    );
     const currentPath = usePage().url.split('?')[0];
 
     return (
         <header
+            ref={setHeaderElement}
             style={{
                 position: 'sticky',
                 top: 0,
@@ -328,7 +343,10 @@ export default function SiteHeader({ action }: { action?: HeaderAction }) {
                             {label}
                         </Link>
                     ))}
-                    <AccountMenu currentPath={currentPath} />
+                    <AccountMenu
+                        currentPath={currentPath}
+                        container={headerElement}
+                    />
                     {action && (
                         <a
                             href={action.href}

@@ -67,12 +67,19 @@ class ScreeningController extends Controller
     }
 
     /**
-     * Show the form for creating a draft screening.
+     * Show the form for creating a draft screening, starting with the default adult price and,
+     * when there is only one active venue, that venue.
      */
     public function create(): Response
     {
+        $venues = $this->venueOptions();
+
         return Inertia::render('admin/programme/create', [
-            'venues' => $this->venueOptions(),
+            'venues' => $venues,
+            'defaults' => [
+                'adult_price' => $this->toPounds(Screening::DEFAULT_ADULT_PRICE),
+                'venue_id' => count($venues) === 1 ? $venues[0]['id'] : null,
+            ],
         ]);
     }
 
@@ -202,7 +209,7 @@ class ScreeningController extends Controller
     /**
      * Get the venues a screening can be held at: active venues, plus the screening's current venue if archived.
      *
-     * @return list<array{id: int, name: string}>
+     * @return list<array{id: int, name: string, capacity: int}>
      */
     private function venueOptions(?Screening $screening = null): array
     {
@@ -211,8 +218,8 @@ class ScreeningController extends Controller
                 ->whereNull('deleted_at')
                 ->orWhere('id', $venueId)))
             ->orderBy('name')
-            ->get(['id', 'name'])
-            ->map(fn (Venue $venue) => ['id' => $venue->id, 'name' => $venue->name])
+            ->get(['id', 'name', 'capacity'])
+            ->map(fn (Venue $venue) => ['id' => $venue->id, 'name' => $venue->name, 'capacity' => $venue->capacity])
             ->all();
     }
 

@@ -126,6 +126,13 @@ test('changing a venue queues syncs for its upcoming linked screenings', functio
     Queue::assertPushed(SyncEventbriteEvent::class, fn (SyncEventbriteEvent $job) => $job->screening->is($linked));
 });
 
+test('ticket capacity is the screening\'s own, or else its venue\'s', function () {
+    $venue = Venue::factory()->create(['capacity' => 70]);
+
+    expect(Screening::factory()->for($venue)->create(['capacity' => null])->ticket_capacity)->toBe(70)
+        ->and(Screening::factory()->for($venue)->create(['capacity' => 50])->ticket_capacity)->toBe(50);
+});
+
 test('ticket availability compares tickets sold with the capacity', function (?int $sold, ?TicketAvailability $availability) {
     $screening = Screening::factory()->make(['capacity' => 100, 'eventbrite_tickets_sold' => $sold]);
 

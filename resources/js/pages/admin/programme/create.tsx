@@ -28,7 +28,13 @@ const emptyScreening: ScreeningFormValues = {
     backdrop_url: null,
 };
 
-export default function CreateScreening({ venues }: { venues: VenueOption[] }) {
+export default function CreateScreening({
+    venues,
+    defaults,
+}: {
+    venues: VenueOption[];
+    defaults: Pick<ScreeningFormValues, 'adult_price' | 'venue_id'>;
+}) {
     return (
         <>
             <Head title="New screening" />
@@ -38,7 +44,7 @@ export default function CreateScreening({ venues }: { venues: VenueOption[] }) {
                     description="Saved as a draft. Nothing appears on the website until it is approved."
                 />
                 <ScreeningForm
-                    initialValues={emptyScreening}
+                    initialValues={{ ...emptyScreening, ...defaults }}
                     venues={venues}
                     action={ScreeningController.store()}
                     submitLabel="Save draft"

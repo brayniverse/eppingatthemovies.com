@@ -53,6 +53,7 @@ export type ScreeningFormValues = {
 export type VenueOption = {
     id: number;
     name: string;
+    capacity: number;
 };
 
 export type NewsletterEditionSummary = {

@@ -41,6 +41,33 @@ describe('index', function () {
     });
 });
 
+describe('create', function () {
+    it('starts with the default adult price and the only active venue', function () {
+        Venue::query()->delete();
+        $venue = Venue::factory()->create(['name' => 'Town Hall', 'capacity' => 70]);
+        Venue::factory()->archived()->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->get(route('admin.programme.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/programme/create')
+                ->where('defaults', ['adult_price' => '7.00', 'venue_id' => $venue->id])
+                ->where('venues', [['id' => $venue->id, 'name' => 'Town Hall', 'capacity' => 70]]));
+    });
+
+    it('leaves the venue unchosen when there is more than one', function () {
+        Venue::query()->delete();
+        Venue::factory()->count(2)->create();
+
+        $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))
+            ->get(route('admin.programme.create'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('defaults.venue_id', null)
+                ->has('venues', 2));
+    });
+});
+
 describe('store', function () {
     it('creates a draft with only a title', function () {
         $this->actingAs(userWithPermissions(Permission::ProgrammeEdit))

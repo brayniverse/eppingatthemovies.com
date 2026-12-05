@@ -114,6 +114,11 @@ class Screening extends Model
      */
     public const string DEFAULT_PRICE_NOTE = 'No booking fee';
 
+    /**
+     * The adult price, in pence, new screenings start with.
+     */
+    public const int DEFAULT_ADULT_PRICE = 700;
+
     protected static function booted(): void
     {
         static::saving(function (Screening $screening) {

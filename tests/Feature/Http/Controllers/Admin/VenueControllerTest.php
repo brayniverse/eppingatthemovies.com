@@ -66,6 +66,12 @@ describe('store', function () {
             ->assertSessionHasErrors(['address' => 'The address field is required.']);
     });
 
+    it('requires a capacity', function () {
+        $this->actingAs(userWithPermissions(Permission::VenuesManage))
+            ->post(route('admin.venues.store'), ['name' => 'Town Hall', 'address' => 'High Street'])
+            ->assertSessionHasErrors(['capacity' => 'The capacity field is required.']);
+    });
+
     it('requires a capacity of at least one', function () {
         $this->actingAs(userWithPermissions(Permission::VenuesManage))
             ->post(route('admin.venues.store'), ['name' => 'Town Hall', 'address' => 'High Street', 'capacity' => '0'])

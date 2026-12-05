@@ -131,7 +131,7 @@ it('sells free tickets when the adult price is zero and skips child tickets with
 
 it('refuses to sync a screening without a capacity', function () {
     fakeEventbrite(newEventResponses());
-    $screening = Screening::factory()->for(Venue::factory()->create(['capacity' => null]))->create();
+    $screening = Screening::factory()->create(['venue_id' => null]);
 
     expect(fn () => app(SyncScreeningToEventbrite::class)($screening))
         ->toThrow(RuntimeException::class, 'Add a capacity to the screening or its venue.');
